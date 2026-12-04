@@ -29,9 +29,14 @@ In Claude Code, open `/plugin` and find **NoVibe** under Discover. Or from the t
 claude plugin install novibe --marketplace novibe-org/novibe
 ```
 
-In each repository that works the NoVibe way, invoke `scaffold` once: it installs the guard rails
-and your language's checks, and proves each one. Or add a `.novibe.yml` at its root by hand; a
-comment is enough: `# This repository works the NoVibe way`.
+Then set up each repository that works the NoVibe way, once, with the **`scaffold`** skill — in
+Claude Code, run:
+
+```text
+/novibe:scaffold
+```
+
+It installs the guard rails and your language's checks, and proves each one.
 
 ## Skills and agents
 

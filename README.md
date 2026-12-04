@@ -23,9 +23,14 @@ In Claude Code, open `/plugin` and find **NoVibe** under Discover — it is in t
 claude plugin install novibe --marketplace novibe-org/novibe
 ```
 
-In each repository that works the NoVibe way, invoke `scaffold` once: it installs the guard rails
-and your language's checks, and proves each one. Or add a `.novibe.yml` at its root by hand; a
-comment is enough: `# This repository works the NoVibe way`.
+Then set up each repository that works the NoVibe way, once, with the **`scaffold`** skill — in
+Claude Code, run:
+
+```text
+/novibe:scaffold
+```
+
+It installs the guard rails and your language's checks, and proves each one.
 
 <div align="center">
 
@@ -152,11 +157,13 @@ Claude sessions turn the hooks on themselves, wherever they run, through
 git config core.hooksPath .githooks
 ```
 
-`scaffold` installs them from the plugin's release and proves each one. By hand, adopting them
-means copying from where each file already lives, at a [release](#releases) tag rather than `main`:
+**Run `/novibe:scaffold`** — the `scaffold` skill installs them from the plugin's release and proves
+each one. Or adopt them by hand, copying from where each file already lives, at a
+[release](#releases) tag rather than `main`:
 
 | Copy | For |
 |---|---|
+| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough |
 | [`.githooks/`](.githooks/) | the entry hooks, and the guards in `pre-push.d/` and `pre-commit.d/` |
 | [`.gherkin-lintrc`](.gherkin-lintrc) | the feature-file lint |
 | [`.madrlintrc.json`](.madrlintrc.json) | the ADR lint |
