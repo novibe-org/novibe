@@ -87,7 +87,8 @@ subscription, and fixes what they find before the PR goes ready.
 | **`clean-code-review`** | a slice that changed code: by Clean Code's heuristics, each finding cited by its ID |
 
 In a repository with a `.novibe.yml` at its root, a `SessionStart` hook tells each session which skill
-a spec, the architecture or code goes through, so a request that names the fix doesn't skip it.
+a spec, the architecture or code goes through, so a request that names the fix doesn't skip it,
+and proposes `/novibe:scaffold` when the guard rails are missing or older than the plugin.
 
 ## 🚀 Use
 
