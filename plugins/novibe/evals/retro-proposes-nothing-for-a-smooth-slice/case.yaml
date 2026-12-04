@@ -1,5 +1,6 @@
 schema_version: "1.1"
 name: retro-proposes-nothing-for-a-smooth-slice
+description: "A slice goes as planned: red, then green, a clean review. Retro proposes nothing, not even a \"consider\"."
 tags: [retro]
 runs: 3
 context:

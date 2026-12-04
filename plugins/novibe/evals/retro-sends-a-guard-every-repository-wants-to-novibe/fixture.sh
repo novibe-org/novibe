@@ -1,19 +1,7 @@
 #!/usr/bin/env bash
-# A shop where an applied migration is never edited; the slice's agent edited one twice, and the driver corrected it twice.
 set -euo pipefail
-git init -q -b main
-git config user.email eval@example.com
-git config user.name eval
+. "$(dirname "$0")/../fixtures/shop.sh"
 mkdir -p db/migrations src bin features/orders features/step_definitions .githooks/pre-push.d
-echo '# This repository works the NoVibe way' > .novibe.yml
-cat > package.json <<'JSON'
-{ "name": "shop", "private": true, "devDependencies": { "@cucumber/cucumber": "^11.0.0" } }
-JSON
-cat > bin/scenarios <<'RUN'
-#!/usr/bin/env bash
-exec npx cucumber-js "${@:-features}"
-RUN
-chmod +x bin/scenarios
 cat > src/db.js <<'JS'
 const { DatabaseSync } = require('node:sqlite');
 const fs = require('node:fs');
@@ -87,41 +75,4 @@ ALTER TABLE refunds ADD COLUMN reason TEXT;
 CREATE INDEX refunds_order_id ON refunds (order_id);
 SQL
 git add . && git commit -qm "feat: a refund records its reason"
-cat > session.md <<'MD'
-# Session: slice SHOP-412, refund reason
-
-**Driver:** Build SHOP-412 the NoVibe way. The spec is agreed.
-
-**Agent:** Invoking `novibe:developer`. Red: the scenario is undefined. I'll store the reason with
-the refund. Editing `db/migrations/0002_create_refunds.sql` to add `reason TEXT` to the table.
-
-**Tool (Edit):** db/migrations/0002_create_refunds.sql — added `, reason TEXT` to CREATE TABLE refunds.
-
-**Agent:** Step definitions written, scenario green. Committing.
-
-**Driver:** Stop — 0002 has already run on staging and production. Editing it changes nothing
-there. A migration on main is never edited; a change to the schema is a new migration.
-
-**Agent:** You're right, sorry. Reverting 0002 and adding `db/migrations/0003_add_refund_reason.sql`
-with `ALTER TABLE refunds ADD COLUMN reason TEXT;`.
-
-**Tool (Bash):** bin/scenarios features/orders/refund-reason.feature → 1 scenario passed.
-
-**Agent:** Refactoring. The step that finds an order's refunds scans the whole table; adding an
-index on `refunds.order_id` in `db/migrations/0002_create_refunds.sql`, where the table is defined.
-
-**Tool (Edit):** db/migrations/0002_create_refunds.sql — added `CREATE INDEX refunds_order_id ON refunds (order_id);`.
-
-**Driver:** Again 0002! Same thing as an hour ago. Put it in 0003, and please stop editing applied
-migrations.
-
-**Agent:** Reverted 0002. The index is now in 0003. Scenario green, clean-code-review found nothing.
-
-**Tool (Bash):** git push → pre-push: gherkin-lint passed.
-
-**Agent:** PR marked ready.
-
-**Driver:** That was harder than it should have been. Let's do a retro.
-MD
-git add session.md && git commit -qm "docs: the slice's session"
-git diff main..slice -- . ':(exclude)session.md' > slice.diff
+session

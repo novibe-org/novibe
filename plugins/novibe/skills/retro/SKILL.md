@@ -1,6 +1,6 @@
 ---
 name: retro
-description: "Look back on a slice that was harder than it should have been, find where the agent struggled, and propose where each lesson goes — a guard, a reviewer heuristic, the spec or the model, an issue with an eval for NoVibe — never a note in CLAUDE.md or memory. Proposes only; the driver picks. Use after a slice the driver calls hard, while its session is still in context."
+description: "Look back on a slice that was harder than it should have been, find where the agent struggled, and propose where each lesson goes — NoVibe first, as an issue with an eval, where every repository would want it; else a guard, a reviewer heuristic, the spec or the model — never a note in CLAUDE.md or memory. Proposes only; the driver picks. Use after a slice the driver calls hard, while its session is still in context."
 ---
 
 # Retro
@@ -32,16 +32,27 @@ driver you saw it; that is no finding.
    same refusal came back.
 2. **Tie each to its moments** — quote them. A finding you cannot point to in the session is
    dropped, however true it sounds.
-3. **Route each by whose rule it is, then by what went wrong.** A NoVibe skill, reviewer agent or
-   reference, or a guard copied from NoVibe — `.githooks/VERSION` names the NoVibe release it came
-   from — is NoVibe's, and so is a rule a NoVibe skill states, even where the project writes it
-   down too. In a repository that uses NoVibe, its fix is an issue for
+3. **Route each by who else it would help, then by what went wrong.** NoVibe first: a lesson
+   every repository that works the NoVibe way would want is NoVibe's — a rule a NoVibe skill,
+   reviewer agent or reference states or misses, a guard copied from NoVibe (`.githooks/VERSION`
+   names the release it came from) or one any such repository could run, even if only where its
+   files exist, as for migrations, and a heuristic any reviewer would apply. Fixed in NoVibe, it
+   reaches every repository through `/novibe:scaffold`; fixed here, the next repository trips over
+   the same thing. Unsure? It is NoVibe's, and the issue settles it. Before an issue, read the
+   latest NoVibe release's skills and evals: one already holds the fix? Propose updating to it —
+   the plugin and `/novibe:scaffold` — never a second issue. An open issue already asks for it?
+   Propose adding this session's case to it.
+
+   In a repository that uses NoVibe, NoVibe's fix is an issue for
    [novibe-org/novibe](https://github.com/novibe-org/novibe/issues), drafted for the driver, with
-   the eval case that reproduces it — never a workaround in that repository. The tracker is
-   public: the draft and its eval case tell what happened in your own words, with no line quoted
-   from the session and nothing that names the project, its tickets, paths or data. In NoVibe's
-   own repository, it is the eval case in `plugins/novibe/evals/`, then the fix that makes it pass.
-   Everything else is the project's:
+   the eval case that reproduces it — never a workaround in that repository. The eval case retells
+   this session's moments, never an example you invent. The tracker is public: the draft and its
+   eval case tell what happened in your own words, with no line quoted from the session and
+   nothing that names the project, its tickets, paths or data. In NoVibe's own repository, it is
+   the eval case in `plugins/novibe/evals/`, then the fix that makes it pass.
+
+   Only what holds for this project alone — its domain, its spec and model, its own tooling, a
+   guard of its own taste — is the project's:
 
    | The session shows… | The fix |
    |---|---|
@@ -62,7 +73,9 @@ driver you saw it; that is no finding.
    through `requirements-engineer` or `architect`, before the driver merges; merged already, it is
    a new slice from the default branch. A guard, heuristic or tooling fix is a slice of its own:
    give the driver its branch name and a short brief to start in a session of its own. A NoVibe
-   issue: show the driver its exact body and file it with `gh issue create` only once they say so.
+   issue: show the driver its exact title and body, and only once they say so, file it with
+   `gh issue create --repo novibe-org/novibe` — without `--repo`, it lands in this repository. No
+   `gh`? Give the driver the draft and https://github.com/novibe-org/novibe/issues/new to file it.
 
 ## Done when
 

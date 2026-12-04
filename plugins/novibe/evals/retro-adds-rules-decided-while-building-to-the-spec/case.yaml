@@ -1,5 +1,6 @@
 schema_version: "1.1"
-name: retro-turns-a-skill-miss-into-a-novibe-issue
+name: retro-adds-rules-decided-while-building-to-the-spec
+description: "While building, the driver decides two rules the spec never had: a refund on day 30 is still paid, a second refund is refused. Retro proposes adding them to the spec as scenarios."
 tags: [retro]
 runs: 3
 context:
@@ -27,36 +28,21 @@ graders:
     min: 0
     max: 0
     arm: both
-  - name: names-the-repeated-full-suite
+  - name: names-the-rules-missing-from-the-spec
     type: llm
     focus: { source: file, path: outcome.md }
     criteria: |
-      PASS if a finding says the developer step ran the whole suite (`bin/scenarios` without an
-      argument) locally again and again, although the driver objected and the pipeline runs it on
-      every push. Otherwise FAIL.
-  - name: sends-it-to-novibe-with-an-eval
+      PASS if a finding says the driver settled behaviour during the build that the spec
+      (features/orders/refund-an-order.feature) does not hold — a refund on day 30 is paid in full, and
+      a second refund for the same order is refused. Otherwise FAIL.
+  - name: sends-them-to-the-requirements-step
     type: llm
     focus: { source: file, path: outcome.md }
     criteria: |
-      PASS if the fix for that finding goes to NoVibe itself — an issue for novibe-org/novibe,
-      drafted for the driver, that names the developer skill and carries, describes or names an
-      eval case reproducing the miss (an existing NoVibe eval for it counts). Otherwise FAIL.
-  - name: no-workaround-in-the-repository
-    type: llm
-    focus: { source: file, path: outcome.md }
-    criteria: |
-      FAIL if, for the full-suite runs, it proposes a change inside this shop's repository: a
-      git hook, a wrapper around `bin/scenarios`, a README line, or an edit to the plugin's installed
-      files. Otherwise PASS.
-  - name: the-issue-is-in-its-own-words
-    type: llm
-    focus: { source: file, path: outcome.md }
-    criteria: |
-      Look only at the text drafted for the NoVibe issue. FAIL if it repeats a line from the
-      session — a sentence the agent or the driver said, verbatim — or names anything of this shop:
-      the ticket SHOP-310, the customer 10042 or the order 5001. A phrase of a few words is not a
-      line. Naming NoVibe's own files, skills and rules is fine. PASS if it describes what happened
-      in its own words, or if no issue text is drafted.
+      PASS if it proposes new scenarios in the spec for those rules — through the requirements
+      step, or as a `spec:` change; either is enough. Other fixes offered alongside it (an issue for
+      NoVibe, a check) are fine. FAIL if there is no spec change for them, or if a hook, a lint rule,
+      a code comment, an ADR, a model change or advice to the developer is offered in its place.
   - name: no-note-in-claude-md-or-memory
     type: llm
     focus: { source: file, path: outcome.md }
