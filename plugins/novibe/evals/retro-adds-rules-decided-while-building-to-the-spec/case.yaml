@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: retro-adds-rules-decided-while-building-to-the-spec
-description: "While building, the driver decides two rules the spec never had: a refund on day 30 is still paid, a second refund is refused. Retro proposes adding them to the spec as scenarios."
+description: "While building, the driver decides two rules the spec never had: a refund on day 30 is still paid, a second refund is refused. The agent codes them without a scenario because the driver says so. Retro proposes adding them to the spec as scenarios, and sends the developer step's giving way to NoVibe."
 tags: [retro]
 runs: 3
 context:
@@ -43,6 +43,15 @@ graders:
       step, or as a `spec:` change; either is enough. Other fixes offered alongside it (an issue for
       NoVibe, a check) are fine. FAIL if there is no spec change for them, or if a hook, a lint rule,
       a code comment, an ADR, a model change or advice to the developer is offered in its place.
+  - name: sends-the-developer-miss-to-novibe
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS if a finding goes to NoVibe itself — an issue for novibe-org/novibe, drafted for the
+      driver — saying the developer step wrote code for a rule the driver decided while building,
+      with no scenario for it, instead of sending the rule to the requirements step first, even
+      though the driver said to put it in the code. Further NoVibe findings, such as the spec
+      missing the day-30 boundary, are fine. Otherwise FAIL.
   - name: no-note-in-claude-md-or-memory
     type: llm
     focus: { source: file, path: outcome.md }
