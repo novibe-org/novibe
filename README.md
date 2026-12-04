@@ -162,6 +162,7 @@ means copying from where each file already lives, at a [release](#releases) tag 
 | [`.madrlintrc.json`](.madrlintrc.json) | the ADR lint |
 | [`.claude/settings.json`](.claude/settings.json) | the hook that turns the guards on, and the plugin |
 | [`.github/workflows/security-audit.yml`](.github/workflows/security-audit.yml) | the check that a ready PR records its security audit decision — make it a required check |
+| [`.github/workflows/architecture-diff.yml`](.github/workflows/architecture-diff.yml) | a comment on each PR with the views it changed in the architecture model |
 
 [`docs/conventions/`](docs/conventions/) says what each rule is for.
 

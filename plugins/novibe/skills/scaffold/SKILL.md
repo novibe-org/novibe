@@ -29,7 +29,8 @@ uses is kept and wired in, never replaced unasked. Replacing one is the driver's
 3. **Give it a branch** — on the default branch? Switch to `scaffold`.
 4. **Install the base** — run `${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.sh` at the repository root.
    It takes the guard rails from the plugin's release (`.githooks/`, the Gherkin and MADR lint
-   rules, the security audit check, `.claude/settings.json` pinned to that release,
+   rules, the security audit check, the architecture diff that comments on each pull request
+   with the views it changed, `.claude/settings.json` pinned to that release,
    `.novibe.yml`) and turns the hooks on. Each line says what it did with a file: `added`, `kept`
    (the same already), or `differs` — show the driver the diff and ask which stays. A hook
    manager already in use? It keeps running the hooks: call the guards from it, as

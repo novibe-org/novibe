@@ -54,6 +54,7 @@ done
 place .gherkin-lintrc
 place .madrlintrc.json
 place .github/workflows/security-audit.yml
+place .github/workflows/architecture-diff.yml
 place .claude/settings.json
 place .novibe.yml
 git config core.hooksPath .githooks
