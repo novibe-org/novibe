@@ -53,7 +53,8 @@ Only need one part? Invoke `requirements-engineer`, `architect`, or `developer` 
 NoVibe for trivial edits.
 
 In a repository with a `.novibe.yml` at its root, a `SessionStart` hook tells each session which skill
-a spec, the architecture or code goes through, so a request that names the fix doesn't skip it.
+a spec, the architecture or code goes through, so a request that names the fix doesn't skip it,
+and proposes `/novibe:scaffold` when the guard rails are missing or older than the plugin.
 
 ## What it touches
 
