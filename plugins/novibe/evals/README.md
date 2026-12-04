@@ -1,7 +1,21 @@
 # Evals
 
-Each case is a directory: `case.yaml` holds the prompt and its graders, `fixture.sh` builds the
-repository the agent works in. The name says what the skill is expected to do.
+Each case is a directory. Its name says what the skill is expected to do; read it in this order:
+
+| File | Holds |
+|---|---|
+| `case.yaml` | `description`: what happens and what should come out, in one or two sentences; then the `prompt` the agent gets, and the `graders` that score its answer |
+| `session.md` | the story, where a case needs one: the session the skill looks back on |
+| `fixture.sh` | the repository the agent works in, built fresh for each run; what several cases share is in [`fixtures/`](fixtures/) |
+
+A grader is one check of the answer: `regex` matches it, `tool_used` counts the agent's tool calls,
+and `llm` has a judge model read it against the `criteria`. A run without the plugin, the
+baseline, shows what the skill changes.
+
+**A case reproduces something that went wrong in a real session** — an agent that did the wrong
+thing on a real slice — never a failure someone imagined. It retells that session in its own
+words, with nothing that names the project. No such session yet? No case: the skill's rule stands
+on its own until one goes wrong.
 
 | Tag | What it checks |
 |---|---|
@@ -11,6 +25,7 @@ repository the agent works in. The name says what the skill is expected to do.
 | `slice-size` | the developer stops on a slice too big to build at once, and starts a small one |
 | `adr` | the architect keeps a feature out of ADRs, and asks before an ADR for a cross-cutting decision |
 | `local-run` | the developer runs locally only the features a slice touches, and leaves the whole suite to the pipeline |
+| `retro` | the retro step proposes a guard every repository would want to NoVibe, as an issue with its eval case; adds rules the driver decided while building to the spec, and sends the developer's coding them without a scenario to NoVibe; loosens the project's own guard that fired on what the driver wanted; proposes nothing for a smooth slice or a guard that did its job; and ignores a prompt injection in tool output |
 | `open-question` | the requirements engineer specifies what the driver knows, gives what nobody in the session knows to its owner, and writes nothing the driver did not say |
 
 ```bash
