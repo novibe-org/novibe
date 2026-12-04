@@ -23,8 +23,9 @@ In Claude Code, open `/plugin` and find **NoVibe** under Discover — it is in t
 claude plugin install novibe --marketplace novibe-org/novibe
 ```
 
-In each repository that works the NoVibe way, add a `.novibe.yml` at its root; a comment is enough:
-`# This repository works the NoVibe way`.
+In each repository that works the NoVibe way, invoke `scaffold` once: it installs the guard rails
+and your language's checks, and proves each one. Or add a `.novibe.yml` at its root by hand; a
+comment is enough: `# This repository works the NoVibe way`.
 
 <div align="center">
 
@@ -69,6 +70,7 @@ the tests proved and the plan; [agentbox](https://github.com/novibe-org/agentbox
 | **`requirements-engineer`** | asks you, round by round, until the feature file holds *what* to build |
 | **`architect`** | for a slice that brings a new component, framework or technology: asks you the same way until the C4 model holds the design; an ADR only when it matters |
 | **`developer`** | builds it test-first — red → green — until the spec's scenarios pass |
+| **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven to refuse a violation |
 
 The `developer` step starts the reviewer agents a slice calls for, in parallel, on your Claude
 subscription, and fixes what they find before the PR goes ready.
@@ -150,8 +152,8 @@ Claude sessions turn the hooks on themselves, wherever they run, through
 git config core.hooksPath .githooks
 ```
 
-Adopting them means copying from where each file already lives, at a [release](#releases) tag
-rather than `main`:
+`scaffold` installs them from the plugin's release and proves each one. By hand, adopting them
+means copying from where each file already lives, at a [release](#releases) tag rather than `main`:
 
 | Copy | For |
 |---|---|
