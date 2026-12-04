@@ -23,8 +23,14 @@ In Claude Code, open `/plugin` and find **NoVibe** under Discover — it is in t
 claude plugin install novibe --marketplace novibe-org/novibe
 ```
 
-In each repository that works the NoVibe way, add a `.novibe.yml` at its root; a comment is enough:
-`# This repository works the NoVibe way`.
+Then set up each repository that works the NoVibe way, once, with the **`scaffold`** skill — in
+Claude Code, run:
+
+```text
+/novibe:scaffold
+```
+
+It installs the guard rails and your language's checks, and proves each one.
 
 <div align="center">
 
@@ -70,6 +76,7 @@ the tests proved and the plan; [agentbox](https://github.com/novibe-org/agentbox
 | **`architect`** | for a slice that brings a new component, framework or technology: asks you the same way until the C4 model holds the design; an ADR only when it matters |
 | **`developer`** | builds it test-first — red → green — until the spec's scenarios pass |
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
+| **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
 The `developer` step starts the reviewer agents a slice calls for, in parallel, on your Claude
 subscription, and fixes what they find before the PR goes ready.
@@ -81,7 +88,8 @@ subscription, and fixes what they find before the PR goes ready.
 | **`clean-code-review`** | a slice that changed code: by Clean Code's heuristics, each finding cited by its ID |
 
 In a repository with a `.novibe.yml` at its root, a `SessionStart` hook tells each session which skill
-a spec, the architecture or code goes through, so a request that names the fix doesn't skip it.
+a spec, the architecture or code goes through, so a request that names the fix doesn't skip it,
+and proposes `/novibe:scaffold` when the guard rails are missing or older than the plugin.
 
 ## 🚀 Use
 
@@ -154,16 +162,19 @@ Claude sessions turn the hooks on themselves, wherever they run, through
 git config core.hooksPath .githooks
 ```
 
-Adopting them means copying from where each file already lives, at a [release](#releases) tag
-rather than `main`:
+**Run `/novibe:scaffold`** — the `scaffold` skill installs them from the plugin's release and proves
+each one. Or adopt them by hand, copying from where each file already lives, at a
+[release](#releases) tag rather than `main`:
 
 | Copy | For |
 |---|---|
+| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough |
 | [`.githooks/`](.githooks/) | the entry hooks, and the guards in `pre-push.d/` and `pre-commit.d/` |
 | [`.gherkin-lintrc`](.gherkin-lintrc) | the feature-file lint |
 | [`.madrlintrc.json`](.madrlintrc.json) | the ADR lint |
 | [`.claude/settings.json`](.claude/settings.json) | the hook that turns the guards on, and the plugin |
 | [`.github/workflows/security-audit.yml`](.github/workflows/security-audit.yml) | the check that a ready PR records its security audit decision — make it a required check |
+| [`.github/workflows/architecture-diff.yml`](.github/workflows/architecture-diff.yml) | a comment on each PR with the views it changed in the architecture model |
 
 [`docs/conventions/`](docs/conventions/) says what each rule is for.
 

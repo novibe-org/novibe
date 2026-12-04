@@ -20,6 +20,10 @@ steps in order, for one small slice:
    have been. If so, invoke `retro` here, while the session is still in context; a smooth slice
    skips it.
 
+**A repository not set up yet** — no `.novibe.yml`, or no `.githooks/`? Before the first step,
+propose that the driver run `/novibe:scaffold`: without the guard rails nothing holds a slice to
+its steps.
+
 **One slice, one session** — every step runs here, never in a subagent: requirements and
 architecture are interviews, and the build needs what the driver decided along the way. To work
 slices in parallel, give each its own session — an [agentbox](https://github.com/novibe-org/agentbox)

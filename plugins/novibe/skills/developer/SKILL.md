@@ -18,7 +18,8 @@ something you need? **Stop and ask the driver** — don't decide it yourself.
 
 **The `.feature` file is what executes** — through the project's BDD runner, driving the system
 under test over its real interface (HTTP, CLI, library entry), never a stub, never production.
-Tests merely inspired by the spec don't count. No runner yet? Setting it up is the first task.
+Tests merely inspired by the spec don't count. No runner yet? Stop and ask the driver to run
+`scaffold` first.
 
 **The World runs end to end** — whatever your runner calls it, it sets up the world the scenarios
 name in the system under test, from synthetic data, never customer data, and grows slice by
