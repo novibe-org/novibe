@@ -41,7 +41,7 @@ comment is enough: `# This repository works the NoVibe way`.
 | **`requirements-engineer`** | asks you, round by round, until the feature file holds *what* to build |
 | **`architect`** | for a slice that brings a new component, framework or technology: asks you the same way until the C4 model holds the design; an ADR only when it matters |
 | **`developer`** | builds it test-first — red → green — until the spec's scenarios pass |
-| **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven to refuse a violation |
+| **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|

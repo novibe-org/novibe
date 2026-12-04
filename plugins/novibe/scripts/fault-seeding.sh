@@ -17,7 +17,7 @@ trap 'cd "$repo"; git worktree remove --force "$tree"; git branch -q -D "$branch
 cd "$tree"
 failed=0
 
-prove() {
+seed() {
   guard=$1
   subject=$2
   shift 2
@@ -33,7 +33,7 @@ prove() {
   if [ $? -ne 0 ]; then
     echo "red $guard"
   else
-    echo "GREEN $guard: it let the planted violation through; is its tool installed?"
+    echo "GREEN $guard: it let the seeded fault through; is its tool installed?"
     failed=1
   fi
   git reset -q --hard HEAD
@@ -42,12 +42,12 @@ prove() {
 }
 
 start=$(git rev-parse HEAD)
-prove security "" sh -c 'echo KEY=1 > .env'
-prove code "feat: planted" sh -c 'printf "// a\n// b\n// c\n// d\n// e\nexport const z = 1;\n" > src/planted.ts'
-prove phases "spec: planted" sh -c 'echo planted > src/planted.txt; printf "@id:planted\nFeature: Planted\n\n  Scenario: One\n    Given a thing\n" > features/planted.feature'
-prove gherkin "spec: planted" sh -c 'printf "Feature: Planted\n\n  Scenario: One\n    Given a thing\n" > features/planted.feature'
-prove likec4 "arch: planted" sh -c 'printf "model {\n  a = nokind \"A\"\n}\n" > docs/architecture/planted.c4'
-prove madr "arch: planted" sh -c 'echo "# planted" > docs/adrs/planted.md'
+seed security "" sh -c 'echo KEY=1 > .env'
+seed code "feat: seeded fault" sh -c 'printf "// a\n// b\n// c\n// d\n// e\nexport const z = 1;\n" > src/seeded-fault.ts'
+seed phases "spec: seeded fault" sh -c 'echo seeded fault > src/seeded-fault.txt; printf "@id:seeded-fault\nFeature: Seeded fault\n\n  Scenario: One\n    Given a thing\n" > features/seeded-fault.feature'
+seed gherkin "spec: seeded fault" sh -c 'printf "Feature: Seeded fault\n\n  Scenario: One\n    Given a thing\n" > features/seeded-fault.feature'
+seed likec4 "arch: seeded fault" sh -c 'printf "model {\n  a = nokind \"A\"\n}\n" > docs/architecture/seeded-fault.c4'
+seed madr "arch: seeded fault" sh -c 'echo "# seeded fault" > docs/adrs/seeded-fault.md'
 
 if command -v gh >/dev/null 2>&1; then
   git switch -q -c "$branch"

@@ -32,18 +32,18 @@ The package manager is the one the lockfile names; none, npm.
 - **Scripts the pipeline runs**: `lint` (`oxlint --deny-warnings && biome format .`), `typecheck`
   (`tsc --noEmit`), `test` (`NODE_OPTIONS='--import tsx' cucumber-js`).
 
-## Proof
+## Fault seeding
 
 A check wired wrong stays green on everything — a linter pointed at no files, a runner that finds
-no steps — and nobody notices. So each check is first fed one sample with exactly the mistake it
-exists to catch, and must fail on it; then the sample is deleted.
+no steps — and nobody notices. So each check is first run on a fault seeded on purpose, the one it
+exists to catch, and must fail; then the fault is removed.
 
-| Check | Sample | Fails because |
+| Check | Seeded fault | Fails because |
 |---|---|---|
-| Linter | `src/planted.ts`: `export function f() { debugger; }` | a correctness rule forbids it |
-| Formatter | `src/planted.ts`: `export const x   =  1` | it is not formatted |
-| Type checker | `src/planted.ts`: `export function f(x) { return x; }` | strict forbids an implicit `any` |
-| BDD runner | `features/planted.feature`: an `@id:planted` feature whose one step has no definition | the scenario cannot run |
+| Linter | `src/seeded-fault.ts`: `export function f() { debugger; }` | a correctness rule forbids it |
+| Formatter | `src/seeded-fault.ts`: `export const x   =  1` | it is not formatted |
+| Type checker | `src/seeded-fault.ts`: `export function f(x) { return x; }` | strict forbids an implicit `any` |
+| BDD runner | `features/seeded-fault.feature`: an `@id:seeded-fault` feature whose one step has no definition | the scenario cannot run |
 
 A repository with no scenarios yet runs the BDD runner green with `0 scenarios`: the developer
 step's first slice writes the World.
