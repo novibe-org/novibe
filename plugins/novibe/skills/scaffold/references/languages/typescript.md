@@ -1,133 +1,49 @@
 # TypeScript
 
-| Concern | Tool | Kept instead, when the repository has it |
-|---|---|---|
-| BDD runner | [cucumber-js](https://github.com/cucumber/cucumber-js), on [tsx](https://tsx.is) | — |
-| Linter | [oxlint](https://oxc.rs/docs/guide/usage/linter) | ESLint; Biome's linter |
-| Formatter | [Biome](https://biomejs.dev) | Prettier |
-| Type checker | `tsc`, `strict` | — |
-| Guards | `@novibe-org/gherkin-lint-plus`, `likec4`, `madr-lint@0.4.2` | — |
-| CI | GitHub Actions: lint, typecheck, test | an existing workflow, with the missing steps added |
+Each tool starts from its own recommended setup, by its init command; follow its docs, not a copy
+of them here. Only what NoVibe needs on top is written below, with its reason.
 
-Offer Biome as the linter too, for a repository that wants one tool; oxlint is the default for its
-speed and its rule coverage.
+| Concern | Tool | Start with | Kept instead, when the repository has it |
+|---|---|---|---|
+| BDD runner | [cucumber-js](https://github.com/cucumber/cucumber-js/blob/main/docs/transpiling.md), on [tsx](https://tsx.is) | its docs | — |
+| Linter | [oxlint](https://oxc.rs/docs/guide/usage/linter) | `oxlint --init` | ESLint; Biome's linter |
+| Formatter | [Biome](https://biomejs.dev/guides/getting-started/) | `biome init` | Prettier |
+| Type checker | [`tsc`](https://www.typescriptlang.org/tsconfig/) | `tsc --init` | an existing `tsconfig.json` |
+| Guards | `@novibe-org/gherkin-lint-plus`, `likec4`, `madr-lint@0.4.2` | — | — |
+| CI | GitHub Actions: lint, typecheck, test | [setup-node](https://github.com/actions/setup-node) | an existing workflow, with the missing steps added |
 
-## Package manager
+Offer Biome as the linter too, for a repository that wants one tool; oxlint is the default.
 
-The lockfile decides: `pnpm-lock.yaml` pnpm, `yarn.lock` yarn, `bun.lock` or `bun.lockb` bun,
-`package-lock.json` npm. None? npm. Dependencies are installed exact (`-E`), so a version changes
-only by a commit.
+The package manager is the one the lockfile names; none, npm.
 
-```sh
-npm i -D -E typescript @types/node tsx @cucumber/cucumber oxlint @biomejs/biome \
-  likec4 @novibe-org/gherkin-lint-plus madr-lint@0.4.2
-```
+## On top of the defaults
 
-## Files
-
-`tsconfig.json` — existing: set `"strict": true` and `"noEmit": true` once the driver agreed. New:
-
-```json
-{
-  "compilerOptions": {
-    "target": "ES2023",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "types": ["node"]
-  },
-  "include": ["src", "test"]
-}
-```
-
-`biome.json` — the formatter only; two spaces, so the files the base installs stay as they are.
-With Biome as the linter, `"linter": { "enabled": true, "rules": { "recommended": true } }`.
-
-```json
-{
-  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
-  "linter": { "enabled": false }
-}
-```
-
-`.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import"],
-  "categories": { "correctness": "error", "suspicious": "error" }
-}
-```
-
-`cucumber.json` — the step definitions and the World live in `test/`, outside `features/`: a
-`spec:` commit touches only the spec, so code there could never be committed.
-
-```json
-{
-  "default": {
-    "paths": ["features/**/*.feature"],
-    "import": ["test/support/**/*.ts", "test/steps/**/*.ts"]
-  }
-}
-```
-
-`package.json` scripts, with `"type": "module"`:
-
-```json
-{
-  "lint": "oxlint --deny-warnings && biome format .",
-  "format": "biome format --write .",
-  "typecheck": "tsc",
-  "test": "NODE_OPTIONS='--import tsx' cucumber-js"
-}
-```
-
-`.gitignore`: `node_modules/`.
-
-`.github/workflows/ci.yml` — for npm; pnpm adds `pnpm/action-setup@v4` before `setup-node` and
-runs `pnpm install --frozen-lockfile`:
-
-```yaml
-name: ci
-
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-permissions:
-  contents: read
-
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-```
+- **Exact versions** (`-E`): a version changes only by a commit.
+- **Strict types** — `tsc --init` turns `strict` on; in an existing `tsconfig.json`, only once the
+  driver agreed.
+- **One linter** — with oxlint, Biome's linter is off: `"linter": { "enabled": false }`.
+- **Biome leaves the base alone** — exclude the files `scaffold.sh` installs
+  (`!.claude/settings.json`, `!.gherkin-lintrc`, `!.madrlintrc.json` in `files.includes`):
+  reformatted, they no longer match the release, and the next run reports them as `differs`.
+- **Step definitions and the World live in `test/`**, never in `features/`: a `spec:` commit
+  touches only `features/`, so code there could never be committed. In `cucumber.json`:
+  `"import": ["test/support/**/*.ts", "test/steps/**/*.ts"]`.
+- **The guards' tools are devDependencies** — each guard skips quietly without its tool.
+- **Scripts the pipeline runs**: `lint` (`oxlint --deny-warnings && biome format .`), `typecheck`
+  (`tsc --noEmit`), `test` (`NODE_OPTIONS='--import tsx' cucumber-js`).
 
 ## Proof
 
-Plant each in turn, run the check, see it fail, remove it:
+A check wired wrong stays green on everything — a linter pointed at no files, a runner that finds
+no steps — and nobody notices. So each check is first fed one sample with exactly the mistake it
+exists to catch, and must fail on it; then the sample is deleted.
 
-| Check | Plant | Run |
+| Check | Sample | Fails because |
 |---|---|---|
-| Linter | `src/planted.ts`: `export function f() { debugger; }` | `oxlint --deny-warnings` |
-| Formatter | `src/planted.ts`: `export const x   =  1` | `biome format .` |
-| Type checker | `src/planted.ts`: `export function f(x) { return x; }` | `tsc` |
-| BDD runner | `features/planted.feature`: an `@id:planted` feature whose one step has no definition | `npm test` |
+| Linter | `src/planted.ts`: `export function f() { debugger; }` | a correctness rule forbids it |
+| Formatter | `src/planted.ts`: `export const x   =  1` | it is not formatted |
+| Type checker | `src/planted.ts`: `export function f(x) { return x; }` | strict forbids an implicit `any` |
+| BDD runner | `features/planted.feature`: an `@id:planted` feature whose one step has no definition | the scenario cannot run |
 
 A repository with no scenarios yet runs the BDD runner green with `0 scenarios`: the developer
 step's first slice writes the World.
