@@ -42,8 +42,9 @@ stays as it is, and is not yet proof of a scenario.
   use them, and starts the service as those tests do. Scenarios run 64 at a time by default:
   give each its own database in `#[world(init = …)]`, or run them one at a time
   (`--concurrency 1`).
-- **`bin/scenarios`** leaves out `@backlog` and runs each file it is given (`--input` takes one
-  glob):
+- **`bin/scenarios`** leaves out `@backlog` and runs each file it is given. `--input` takes one
+  glob, matched from the crate's root: an absolute path matches nothing, and the run passes with
+  0 features. A file that does not exist is red, so a typo cannot pass:
 
   ```sh
   #!/bin/sh
@@ -51,7 +52,10 @@ stays as it is, and is not yet proof of a scenario.
   run() { cargo test --test features -- --tags 'not @backlog' "$@"; }
   [ $# -eq 0 ] && { run; exit; }
   status=0
-  for f in "$@"; do run --input "$(pwd)/$f" || status=1; done
+  for f in "$@"; do
+    [ -f "$f" ] || { echo "bin/scenarios: no such feature file: $f" >&2; status=1; continue; }
+    run --input "$f" || status=1
+  done
   exit $status
   ```
 
@@ -67,7 +71,7 @@ stays as it is, and is not yet proof of a scenario.
 ## Fault seeding
 
 Each check must first fail on the fault it exists to catch. Seed each in `src/seeded_fault.rs`,
-declared by `mod seeded_fault;`.
+declared by `pub mod seeded_fault;` — public, so no `dead_code` warning fails it first.
 
 | Check | Seeded fault | Fails because |
 |---|---|---|
