@@ -14,13 +14,19 @@ and a linter can be wired to lint nothing. Every check is proven by
 on a fault seeded on purpose, the one it exists to catch, and green on the repository as it is.
 
 **What is already there stays** — a linter, formatter, runner or hook manager the repository
-uses is kept and wired in, never replaced unasked. Replacing one is the driver's call.
+uses is kept and wired in, never replaced unasked. Replacing one is the driver's call. So are its
+conventions: where its ADRs live and how its features name their ticket — the guards and the lint
+rules are set to them (`ADRS_DIR`, the lint's id pattern), never the other way round.
 
 1. **Detect** — the language from its manifests (`package.json` and `tsconfig.json` mean
    TypeScript), the package manager from the lockfile, and the tools already in use: linter,
    formatter, type checker, BDD runner, CI, hook manager (husky, lefthook), and the NoVibe files
    (`.novibe.yml`, `.githooks/`). Its profile is in `references/languages/<language>.md`; none for
-   this language? The base below only, and say so.
+   this language? Pick the Gherkin runner for the test framework the repository already has (one
+   it already runs stays). Either way the skills run scenarios only through `bin/scenarios
+   [feature files…]`: it runs the files given, or every feature when given none, leaves out
+   `@backlog`, exits non-zero on a failed, undefined, pending or skipped step, says which scenarios
+   were undefined, and is green with no scenario at all.
 2. **Propose** — one table, a row per concern: the tool, and whether it is kept or added. Ask with
    `AskUserQuestion`, your recommendation first, marked *(Recommended)*; no such tool in this
    session? Number the questions and put your recommendation under each. Ask separately for each
@@ -45,7 +51,9 @@ uses is kept and wired in, never replaced unasked. Replacing one is the driver's
    `${CLAUDE_PLUGIN_ROOT}/scripts/fault-seeding.sh`, which seeds each guard's fault in a throwaway
    worktree and prints `red <guard>` for each that refused it. The git guard asks GitHub through
    `gh` and skips every push without it: install it and `gh auth login`. Then seed each of the
-   profile's faults, run its check, see it fail, and remove the fault. Then every check runs green
+   profile's faults, run its check, see it fail, and remove the fault. `bin/scenarios`, profile or
+   not, is proven three ways: red on a feature whose one step has no definition, green once that
+   feature is `@backlog`, and running only the feature it is given. Then every check runs green
    on the repository. A check that stays green on its seeded fault is wired wrong: fix it, never
    report it done.
 7. **Push and open the pull request** — commit by concern (`build: …`, and a formatter's rewrite of

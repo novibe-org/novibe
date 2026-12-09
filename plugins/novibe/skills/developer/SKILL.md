@@ -15,7 +15,10 @@ not count. More than that, or none? Stop and ask the driver to select a small
 slice in the requirements step — don't start.
 
 **The spec, the model and the ADRs win over the prompt.** Missing, contradictory or silent on
-something you need? **Stop and ask the driver** — don't decide it yourself.
+something you need? **Stop and ask the driver** — don't decide it yourself. A consequence they
+don't hold, found while building — a migration, a state reset, a change in how it is rolled out —
+is the same: stop and ask, and it goes into the model or an ADR through the architect, never into
+an assumption.
 
 **The `.feature` file is what executes** — through `bin/scenarios`, driving the system
 under test over its real interface (HTTP, CLI, library entry), never a stub, never production.
@@ -32,7 +35,8 @@ checks it, and offer it to the driver, retold in the scenario's words, with what
 Accepted? Its step definitions call what that test calls — its helpers and fixtures — instead of
 building them again, and the test stays. Either way, its red comes from a fault seeded in the
 outcome the scenario names: break it, see the scenario fail (and the accepted test), undo it, see
-both pass. Still green with the outcome broken? The steps check nothing: fix them.
+both pass. Still green with the outcome broken? First make sure the fault sits on the path the
+scenario's `Then` reads; it does, and the scenario stays green? The steps check nothing: fix them.
 
 1. **Run the slice's features → red** — `bin/scenarios <the slice's feature files>`; the undefined
    scenarios are the work list.

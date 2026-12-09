@@ -92,7 +92,9 @@ solutions — ask what they are for. The exception is a mechanism the driver nee
 CSV a partner imports).
 
 **[BRIEF](https://cucumber.io/blog/bdd/keep-your-scenarios-brief/) scenarios** — business
-language, real data, only the details that matter, one rule each. Five steps or fewer, one `When`–`Then` pair.
+language, real data, only the details that matter, one rule each. Five steps or fewer, one `When`–`Then` pair. Records keep their shape: a table of
+events, each row what comes in and what is seen after it, is one `When`–`Then` pair, not sentences
+per record.
 
 **Build the World early** — the World is what the scenarios run in, Cucumber's term; your runner
 may call it `context` (behave), `ScenarioContext` (Reqnroll) or fixtures (pytest-bdd). The first
