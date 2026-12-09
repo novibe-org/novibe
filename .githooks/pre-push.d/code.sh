@@ -1,9 +1,17 @@
 #!/bin/sh
 [ "${ALLOW_COMMENTS:-}" = "1" ] && exit 0
-[ "$(git symbolic-ref --short HEAD 2>/dev/null)" = "main" ] && exit 0
+# The default branch is the remote's, not always main.
+remote=${1:-origin}
+default=$(git symbolic-ref -q --short "refs/remotes/$remote/HEAD" 2>/dev/null) && default=${default#"$remote/"}
+[ -n "$default" ] || default=$(git ls-remote --symref "$remote" HEAD 2>/dev/null | sed -n 's#^ref: refs/heads/\(.*\)	HEAD$#\1#p')
+[ -n "$default" ] || default=main
+[ "$(git symbolic-ref --short HEAD 2>/dev/null)" = "$default" ] && exit 0
 
 # Hold added comments under a count and a share of the change, in the languages named.
-base=$(git merge-base origin/main HEAD 2>/dev/null) || exit 0
+base=$(git merge-base "$remote/$default" HEAD 2>/dev/null) || {
+  echo "pre-push: no $remote/$default to compare with, so the comments are not checked." >&2
+  exit 0
+}
 budget=${COMMENT_BUDGET:-3}
 share=${COMMENT_SHARE:-25}
 set -f
