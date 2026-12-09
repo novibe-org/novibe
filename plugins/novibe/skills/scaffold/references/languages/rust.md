@@ -5,13 +5,16 @@ what NoVibe needs on top is written below, with its reason.
 
 | Concern | Tool | Start with | Kept instead, when the repository has it |
 |---|---|---|---|
-| BDD runner | the [`cucumber`](https://cucumber-rs.github.io/cucumber/main/quickstart.html) crate, under `cargo test` | its docs | — |
+| BDD runner | the [`cucumber`](https://cucumber-rs.github.io/cucumber/main/quickstart.html) crate, under `cargo test`, behind `bin/scenarios` | its docs | — |
 | Linter | [Clippy](https://doc.rust-lang.org/clippy/usage.html) | — | an existing `clippy.toml` or `[lints]` table |
 | Formatter | [rustfmt](https://github.com/rust-lang/rustfmt#readme), by `cargo fmt` | — | an existing `rustfmt.toml` |
 | Type checker | the compiler | — | — |
 | Toolchain | [`rust-toolchain.toml`](https://rust-lang.github.io/rustup/overrides.html#the-toolchain-file) | — | an existing one |
 | Guards | `@novibe-org/gherkin-lint-plus`, `likec4`, `madr-lint@0.4.2` | — | — |
-| CI | GitHub Actions: lint, format, test | [setup-rust-toolchain](https://github.com/actions-rust-lang/setup-rust-toolchain) | an existing workflow, with the missing steps added |
+| CI | GitHub Actions: lint, format, scenarios | [setup-rust-toolchain](https://github.com/actions-rust-lang/setup-rust-toolchain) | an existing workflow, with the missing steps added |
+
+An acceptance suite in another repository, or one that runs only against a deployed environment,
+stays as it is, and is not yet proof of a scenario.
 
 ## On top of the defaults
 
@@ -28,13 +31,30 @@ what NoVibe needs on top is written below, with its reason.
   harness = false
   ```
 
-  `tests/features.rs` runs
-  `World::cucumber().fail_on_skipped().run_and_exit("features")` — the path is relative to the
-  crate's root, where `cargo test` runs it. In a workspace, the target belongs to the crate that
-  serves the scenarios.
+  In a workspace, the target belongs to the crate that serves the scenarios.
+- **`tests/features.rs`** has an async `main` (`#[tokio::main]`, or `futures::executor::block_on`)
+  that runs `World::cucumber().fail_on_skipped().run_and_exit("features")` — the path is
+  relative to the crate's root.
 - **`fail_on_skipped()`** — without it, a step with no definition is skipped, and the run passes.
-- **The World wraps the integration tests' helpers** in `tests/` — the service is started
-  locally the way those tests start it, never reached in a shared environment.
+  The crate has no pending state, only skipped; no scenario may carry `@allow.skipped`, which
+  lets it pass skipped.
+- **The World wraps the integration tests' helpers**, moved to `tests/common/` so both targets
+  use them, and starts the service as those tests do. Scenarios run 64 at a time by default:
+  give each its own database in `#[world(init = …)]`, or run them one at a time
+  (`--concurrency 1`).
+- **`bin/scenarios`** leaves out `@backlog` and runs each file it is given (`--input` takes one
+  glob):
+
+  ```sh
+  #!/bin/sh
+  cd "$(dirname "$0")/.."
+  run() { cargo test --test features -- --tags 'not @backlog' "$@"; }
+  [ $# -eq 0 ] && { run; exit; }
+  status=0
+  for f in "$@"; do run --input "$(pwd)/$f" || status=1; done
+  exit $status
+  ```
+
 - **Warnings fail the lint** — Clippy's docs set `build.warnings = "deny"` (Cargo 1.97 on;
   `CARGO_BUILD_WARNINGS=deny`), and `-D warnings` before it; the CI action sets the first by
   default.
@@ -42,27 +62,19 @@ what NoVibe needs on top is written below, with its reason.
   (`"private": true`, exact versions, `node_modules/` ignored): each guard looks for its tool in
   `node_modules/.bin` and skips quietly without it.
 - **What the pipeline runs**: lint (`cargo clippy --all-targets`, warnings denied as above),
-  format (`cargo fmt --all -- --check`), test (`cargo test`).
-
-## Result format
-
-The crate writes Cucumber JSON (feature `output-json`, `writer::Json`) and JUnit XML
-(`output-junit`, `writer::JUnit`). It does not write
-[Cucumber Messages](https://github.com/cucumber/messages); a tool that wants them gets the JSON.
+  format (`cargo fmt --all -- --check`), and `bin/scenarios`.
 
 ## Fault seeding
 
-A check wired wrong stays green on everything — a linter pointed at no files, a runner that finds
-no steps — and nobody notices. So each check is first run on a fault seeded on purpose, the one it
-exists to catch, and must fail; then the fault is removed. Seed each in `src/seeded_fault.rs`,
+Each check must first fail on the fault it exists to catch. Seed each in `src/seeded_fault.rs`,
 declared by `mod seeded_fault;`.
 
 | Check | Seeded fault | Fails because |
 |---|---|---|
-| Linter | `pub fn f() -> f64 { 3.14 }` | `clippy::approx_constant`, a correctness lint, denies it |
+| Linter | `pub fn f() -> i32 { return 1; }` | `clippy::needless_return` warns, and warnings are denied — proving the denial too |
 | Formatter | `pub const X: i32   =  1;` | it is not formatted |
 | Type checker | `pub fn f() -> i32 { "1" }` | the compiler refuses a `&str` as an `i32` |
 | BDD runner | `features/seeded-fault.feature`: an `@id:seeded-fault` feature whose one step has no definition | `fail_on_skipped()` fails an undefined step |
 
-A repository with no scenarios yet gets the target and an empty World: the developer step's first
-slice fills it.
+`bin/scenarios` is proven three ways: red on that feature, green once it is tagged `@backlog`,
+and given only that feature, it runs only that feature. No scenario at all is green.

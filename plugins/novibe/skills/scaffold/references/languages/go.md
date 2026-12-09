@@ -5,12 +5,15 @@ what NoVibe needs on top is written below, with its reason.
 
 | Concern | Tool | Start with | Kept instead, when the repository has it |
 |---|---|---|---|
-| BDD runner | [godog](https://github.com/cucumber/godog#running-godog-with-go-test), under `go test` | its docs | — |
+| BDD runner | [godog](https://github.com/cucumber/godog#running-godog-with-go-test), under `go test`, behind `bin/scenarios` | its docs | — |
 | Linter | [golangci-lint](https://golangci-lint.run) v2 | its docs | an existing `.golangci.yml` (`.yaml`, `.toml`, `.json`); a v1 one is moved by `golangci-lint migrate` |
 | Formatter | `gofmt`; [`goimports`](https://pkg.go.dev/golang.org/x/tools/cmd/goimports) if the repository uses it | — | — |
 | Type checker | the compiler and [`go vet`](https://pkg.go.dev/cmd/vet) | — | — |
 | Guards | `@novibe-org/gherkin-lint-plus`, `likec4`, `madr-lint@0.4.2` | — | — |
-| CI | GitHub Actions: lint, vet, test | [setup-go](https://github.com/actions/setup-go) with `go-version-file: go.mod`; [golangci-lint-action](https://github.com/golangci/golangci-lint-action) | an existing workflow, with the missing steps added |
+| CI | GitHub Actions: lint, vet, scenarios | [setup-go](https://github.com/actions/setup-go) with `go-version-file: go.mod`; [golangci-lint-action](https://github.com/golangci/golangci-lint-action) | an existing workflow, with the missing steps added |
+
+An acceptance suite in another repository, or one that runs only against a deployed environment,
+stays as it is, and is not yet proof of a scenario.
 
 ## On top of the defaults
 
@@ -20,40 +23,47 @@ what NoVibe needs on top is written below, with its reason.
   advise against `go tool` and for the binary, so its exact version is written in the CI step's
   `version:` and in the README's install line.
 - **Steps and the World live outside `features/`**, in `test/`: a `spec:` commit touches only
-  `features/`, so code there could never be committed. `test/features_test.go` holds
-  `TestFeatures`, a [`godog.TestSuite`](https://pkg.go.dev/github.com/cucumber/godog#TestSuite)
-  with `Paths: []string{"../features"}` (`go test` runs in the package's directory) and
-  `TestingT: t`.
-- **`Strict: true`** — without it, godog passes a scenario whose step has no definition.
-- **The service is started locally for the scenarios** — in the suite's `BeforeSuite`, or
-  `httptest.NewServer` on its handler; the steps talk to it, never to a shared environment.
+  `features/`, so code there could never be committed. The World starts the service as the
+  existing integration tests do.
+- **`test/features_test.go` holds `TestFeatures`**, a
+  [`godog.TestSuite`](https://pkg.go.dev/github.com/cucumber/godog#TestSuite) whose `Options`
+  are:
+  - `Paths: flag.Args()`, and `../features` when empty — the files `bin/scenarios` was given;
+  - `Tags: "~@backlog"`;
+  - `Strict: true` — without it, a scenario with an undefined or pending step passes;
+  - `TestingT: t`.
+- **`bin/scenarios`** runs from the repository root and re-bases each file it is given there, as
+  `go test` runs in `test/`:
+
+  ```sh
+  #!/bin/sh
+  set -e
+  cd "$(dirname "$0")/.."
+  root=$(pwd)
+  for f in "$@"; do set -- "$@" "$root/$f"; shift; done
+  exec go test ./test -count=1 -run '^TestFeatures$' -args "$@"
+  ```
+
+  A report written by a `Format` such as `junit:report/junit.xml` needs its directory first
+  (`test/report/`): godog does not create it, and the run fails.
 - **The guards' tools are devDependencies** of a `package.json` that holds only them
   (`"private": true`, exact versions, `node_modules/` ignored): each guard looks for its tool in
   `node_modules/.bin` and skips quietly without it.
 - **What the pipeline runs**: lint (`golangci-lint run` and `test -z "$(gofmt -l .)"` —
-  `gofmt -l` lists unformatted files but exits 0), vet (`go vet ./...`), test (`go test ./...`).
-
-## Result format
-
-godog writes Cucumber JSON (`cucumber`) and JUnit XML (`junit`), several at once:
-`Format: "pretty,cucumber:report/cucumber.json,junit:report/junit.xml"`. It does not write
-[Cucumber Messages](https://github.com/cucumber/messages); a tool that wants them gets the
-JSON.
+  `gofmt -l` lists unformatted files but exits 0), vet (`go vet ./...`), and `bin/scenarios`.
 
 ## Fault seeding
 
-A check wired wrong stays green on everything — a linter pointed at no files, a runner that finds
-no steps — and nobody notices. So each check is first run on a fault seeded on purpose, the one it
-exists to catch, and must fail; then the fault is removed. Seed each in a file `seeded_fault.go`
-in an existing package, with that package's name.
+Each check must first fail on the fault it exists to catch. Seed each in a file
+`seeded_fault.go` in an existing package, after its `package` line.
 
 | Check | Seeded fault | Fails because |
 |---|---|---|
-| Linter | `func F() { os.Remove("x") }` | its error is unchecked (`errcheck`; a config that leaves it out stays green — enable it) |
+| Linter | `import "os"` and `func F() { os.Remove("x") }` | its error is unchecked (`errcheck`; a config that leaves it out stays green — enable it) |
 | Formatter | `var x   =  1` | it is not formatted |
 | Type checker | `var X int = "1"` | the compiler refuses a string as an `int` |
-| Type checker | `func F() { fmt.Printf("%d", "s") }` | `go vet` refuses the wrong verb |
+| Type checker | `import "fmt"` and `func F() { fmt.Printf("%d", "s") }` | `go vet` refuses the wrong verb |
 | BDD runner | `features/seeded-fault.feature`: an `@id:seeded-fault` feature whose one step has no definition | `Strict` fails an undefined step |
 
-A repository with no scenarios yet runs the BDD runner green with `0 scenarios`: the developer
-step's first slice writes the World.
+`bin/scenarios` is proven three ways: red on that feature, green once it is tagged `@backlog`,
+and given only that feature, it runs only that feature. No scenario at all is green.
