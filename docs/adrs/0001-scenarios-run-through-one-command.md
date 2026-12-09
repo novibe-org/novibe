@@ -27,18 +27,19 @@ runner bound to the repository's own test framework (playwright-bdd, pytest-bdd,
 cucumber-rs) lets its fixtures be the World.
 
 * `bin/scenarios [feature files…]` runs the given features, or every feature when given none,
-  leaving out `@backlog`. It exits non-zero when any scenario fails, is undefined or is pending,
-  and its output says which scenarios were undefined. No scenario at all is green.
-* The skills, the guards and the pipeline call only `bin/scenarios`. What runs inside it is the
-  repository's.
+  leaving out `@backlog`. It exits non-zero when any scenario fails, or has a step that is
+  undefined, pending or skipped, and its output says which scenarios were undefined. No scenario
+  at all is green.
+* The skills and the pipeline call only `bin/scenarios`. What runs inside it is the repository's.
 * A profile is a ready setup for its language, not a gate. Without one, the scaffold picks a
   Gherkin runner for the test framework the repository already has, writes `bin/scenarios` around
   it, and proves it like any other check: red on a feature whose one step has no definition, green
-  on the repository.
+  once that feature is tagged `@backlog`, and running only the feature it is given.
 
-Not decided here: the results format a runner must write for cockpit (cockpit's ADR-0004 asks for
-Cucumber Messages), where the spec and the scenarios live when they are not in this repository,
-and scenarios that run only against a deployed environment.
+Not decided here: how a test the repository already has sits behind `bin/scenarios` as the proof
+of a scenario; the results format a runner must write for cockpit (cockpit's ADR-0004 asks for
+Cucumber Messages); and scenarios that live in another repository or run only against a deployed
+environment, which stay as they are and prove nothing yet.
 
 This repository has no architecture model yet, so this ADR shapes no view.
 
