@@ -25,7 +25,8 @@ uses is kept and wired in, never replaced unasked. Replacing one is the driver's
    `AskUserQuestion`, your recommendation first, marked *(Recommended)*; no such tool in this
    session? Number the questions and put your recommendation under each. Ask separately for each
    change that makes the code as it is fail, and say how much: strict types that raise 140 errors,
-   a formatter that rewrites 60 files.
+   a formatter that rewrites 60 files, a guard red on an ADR already there. Declined? The check
+   holds on new and changed code only, and the pull request says how much it leaves.
 3. **Give it a branch** — on the default branch? Switch to `scaffold`.
 4. **Install the base** — run `${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.sh` at the repository root.
    It takes the guard rails from the plugin's release (`.githooks/`, the Gherkin and MADR lint

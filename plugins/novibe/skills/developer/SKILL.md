@@ -1,6 +1,6 @@
 ---
 name: developer
-description: "Build one slice test-first: the Gherkin scenarios run as the tests through the project's BDD runner against the system under test, red → green → refactor until they pass. Refactors by Clean Code, has reviewer agents review the slice, then marks the PR ready. Use once the driver has agreed the Gherkin spec and the C4 design."
+description: "Build one slice test-first: the Gherkin scenarios run as the tests through bin/scenarios against the system under test, red → green → refactor until they pass. Refactors by Clean Code, has reviewer agents review the slice, then marks the PR ready. Use once the driver has agreed the Gherkin spec and the C4 design."
 ---
 
 # Developer
@@ -10,22 +10,31 @@ ADRs (`docs/adrs/`).
 **Out:** working code for the slice, and its PR marked ready.
 
 **Only a small slice** — the slice is the scenarios neither tagged `@backlog` nor green yet: one
-rule, three scenarios at most. More than that, or none? Stop and ask the driver to select a small
+rule, three scenarios at most; a scenario whose behaviour already works builds nothing and does
+not count. More than that, or none? Stop and ask the driver to select a small
 slice in the requirements step — don't start.
 
 **The spec, the model and the ADRs win over the prompt.** Missing, contradictory or silent on
 something you need? **Stop and ask the driver** — don't decide it yourself.
 
-**The `.feature` file is what executes** — through the project's BDD runner, driving the system
+**The `.feature` file is what executes** — through `bin/scenarios`, driving the system
 under test over its real interface (HTTP, CLI, library entry), never a stub, never production.
-Tests merely inspired by the spec don't count. No runner yet? Stop and ask the driver to run
+Tests merely inspired by the spec don't count. No `bin/scenarios` yet? Stop and ask the driver to run
 `scaffold` first.
 
 **The World runs end to end** — whatever your runner calls it, it sets up the world the scenarios
 name in the system under test, from synthetic data, never customer data, and grows slice by
 slice; the first slice builds it.
 
-1. **Run the slice's features → red** — only the features the slice touches; the undefined
+**Behaviour that already works** — a scenario whose behaviour the repository already has cannot
+go red by being missing. Before writing its steps, look for a test the repository already runs that
+checks it, and offer it to the driver, retold in the scenario's words, with what it does not check.
+Accepted? Its step definitions call what that test calls — its helpers and fixtures — instead of
+building them again, and the test stays. Either way, its red comes from a fault seeded in the
+outcome the scenario names: break it, see the scenario fail (and the accepted test), undo it, see
+both pass. Still green with the outcome broken? The steps check nothing: fix them.
+
+1. **Run the slice's features → red** — `bin/scenarios <the slice's feature files>`; the undefined
    scenarios are the work list.
 2. **Write the next scenario's step definitions** — dumb, scenario-specific, disposable, their
    values written out: a parameter for a value used once pretends a generality nobody asked for.
