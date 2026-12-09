@@ -33,7 +33,8 @@ uses is kept and wired in, never replaced unasked. Replacing one is the driver's
    with the views it changed, `.claude/settings.json` pinned to that release,
    `.novibe.yml`) and turns the hooks on. Each line says what it did with a file: `added`, `kept`
    (the same already), `updated` (unchanged since an older release, now replaced), or `differs`
-   (changed in this repository) — show the driver the diff and ask which stays. A hook
+   (changed in this repository) — show the driver the diff and ask which stays. A line `ignored`
+   names a file git would never commit: unignore it in `.gitignore`, or it is lost. A hook
    manager already in use? It keeps running the hooks: call the guards from it, as
    [the conventions](https://github.com/novibe-org/novibe/blob/main/docs/conventions/README.md#adopting)
    say, and drop the `SessionStart` hook from `.claude/settings.json`.
