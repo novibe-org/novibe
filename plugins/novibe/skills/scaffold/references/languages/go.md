@@ -5,7 +5,7 @@ what NoVibe needs on top is written below, with its reason.
 
 | Concern | Tool | Start with | Kept instead, when the repository has it |
 |---|---|---|---|
-| BDD runner | [godog](https://github.com/cucumber/godog#running-godog-with-go-test), under `go test`, behind `bin/scenarios` | its docs | — |
+| BDD runner | [godog](https://github.com/cucumber/godog#running-godog-with-go-test), under `go test`, behind `bin/scenarios` | its docs | a godog suite already there, where it is |
 | Linter | [golangci-lint](https://golangci-lint.run) v2 | its docs | an existing `.golangci.yml` (`.yaml`, `.toml`, `.json`); a v1 one is moved by `golangci-lint migrate` |
 | Formatter | `gofmt`; [`goimports`](https://pkg.go.dev/golang.org/x/tools/cmd/goimports) if the repository uses it | — | — |
 | Type checker | the compiler and [`go vet`](https://pkg.go.dev/cmd/vet) | — | — |
@@ -25,6 +25,11 @@ stays as it is, and is not yet proof of a scenario.
 - **Steps and the World live outside `features/`**, in `test/`: a `spec:` commit touches only
   `features/`, so code there could never be committed. The World starts the service as the
   existing integration tests do.
+- **A godog suite already there stays where it is**, with its World and steps: never move it into
+  `test/`. Each suite owns the folders under `features/` it runs today; the suite in `test/` owns
+  every other file. Given files, a suite runs those it owns and skips (`t.Skip`) when it owns none;
+  given none, it runs all it owns. Taking its `Paths` from `flag.Args()` is the only change it
+  needs.
 - **`test/features_test.go` holds `TestFeatures`**, a
   [`godog.TestSuite`](https://pkg.go.dev/github.com/cucumber/godog#TestSuite) whose `Options`
   are:
@@ -41,8 +46,11 @@ stays as it is, and is not yet proof of a scenario.
   cd "$(dirname "$0")/.."
   root=$(pwd)
   for f in "$@"; do set -- "$@" "$root/$f"; shift; done
-  exec go test ./test -count=1 -run '^TestFeatures$' -args "$@"
+  pkgs=$(grep -rl --include='*_test.go' 'func TestFeatures(' . | xargs -n1 dirname | sort -u)
+  exec go test $pkgs -count=1 -run '^TestFeatures$' -args "$@"
   ```
+
+  It runs every package that has a `TestFeatures`, so a suite already there stays in the run.
 
   A report written by a `Format` such as `junit:report/junit.xml` needs its directory first
   (`test/report/`): godog does not create it, and the run fails.
@@ -51,6 +59,10 @@ stays as it is, and is not yet proof of a scenario.
   `node_modules/.bin` and skips quietly without it.
 - **What the pipeline runs**: lint (`golangci-lint run` and `test -z "$(gofmt -l .)"` —
   `gofmt -l` lists unformatted files but exits 0), vet (`go vet ./...`), and `bin/scenarios`.
+- **On new code only**, when the driver declined the whole repository: `golangci-lint run
+  --new-from-rev=<base>`, and `gofmt -l` on the Go files changed since `<base>` plus those not yet
+  committed (`git ls-files --others --exclude-standard`), where `<base>` is the merge base with
+  the default branch.
 
 ## Fault seeding
 
@@ -60,7 +72,7 @@ Each check must first fail on the fault it exists to catch. Seed each in a file
 | Check | Seeded fault | Fails because |
 |---|---|---|
 | Linter | `import "os"` and `func F() { os.Remove("x") }` | its error is unchecked (`errcheck`; a config that leaves it out stays green — enable it) |
-| Formatter | `var x   =  1` | it is not formatted |
+| Formatter | `var X   =  1` — exported, so no linter refuses it first | it is not formatted |
 | Type checker | `var X int = "1"` | the compiler refuses a string as an `int` |
 | Type checker | `import "fmt"` and `func F() { fmt.Printf("%d", "s") }` | `go vet` refuses the wrong verb |
 | BDD runner | `features/seeded-fault.feature`: an `@id:seeded-fault` feature whose one step has no definition | `Strict` fails an undefined step |
