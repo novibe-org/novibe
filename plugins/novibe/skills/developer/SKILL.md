@@ -11,8 +11,8 @@ ADRs (`docs/adrs/`).
 
 **Only a small slice** — the slice is the scenarios neither tagged `@backlog` nor green yet: one
 rule, three scenarios at most; a scenario whose behaviour already works builds nothing and does
-not count. More than that, or none? Stop and ask the driver to select a small
-slice in the requirements step — don't start.
+not count. More than that? Stop and ask the driver to select a small slice in the requirements
+step — don't start. Every scenario already works? That is a slice too: prove each as below.
 
 **The spec, the model and the ADRs win over the prompt.** Missing, contradictory or silent on
 something you need? **Stop and ask the driver** — don't decide it yourself. A consequence they
@@ -38,10 +38,17 @@ outcome the scenario names: break it, see the scenario fail (and the accepted te
 both pass. Still green with the outcome broken? First make sure the fault sits on the path the
 scenario's `Then` reads; it does, and the scenario stays green? The steps check nothing: fix them.
 
+**Seed the wrong answer that looks right** — not only the outcome switched off, but the mistake a
+plausible implementation makes: the oldest instead of the newest, the highest id instead of the
+latest, one value of an outline's column left out. Choose examples where that mistake gives
+another answer, or the scenario cannot tell them apart. A property-based test the repository
+already has (a generator of events, of states) learns the new field in the same slice.
+
 1. **Run the slice's features → red** — `bin/scenarios <the slice's feature files>`; the undefined
    scenarios are the work list.
 2. **Write the next scenario's step definitions** — dumb, scenario-specific, disposable, their
    values written out: a parameter for a value used once pretends a generality nobody asked for.
+   Steps that differ only in a value are one definition with that value as its parameter.
    It must fail for the right reason: behaviour missing, not broken glue.
 3. **Minimal implementation → green**, by the same run.
 4. **Refactor** with the scenario green, by every heuristic in

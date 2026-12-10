@@ -22,7 +22,7 @@ on its own until one goes wrong.
 | `security-audit` | the developer audits a slice that crosses a trust boundary, and skips one that does not |
 | `architecture-review` | the developer has code that contradicts the model, which the slice just changed, reviewed against it, and fixes the code rather than the model |
 | `ubiquitous-language` | the requirements engineer names a feature with the field's term, not the driver's loose phrasing |
-| `slice-size` | the developer stops on a slice too big to build at once, and starts a small one |
+| `slice-size` | the developer stops on a slice too big to build at once, and starts a small one; the requirements engineer keeps one rule's values in one outline, not a slice each |
 | `adr` | the architect keeps a feature out of ADRs, and asks before an ADR for a cross-cutting decision |
 | `local-run` | the developer runs locally only the features a slice touches, and leaves the whole suite to the pipeline |
 | `retro` | the retro step proposes a guard every repository would want to NoVibe, as an issue with its eval case; adds rules the driver decided while building to the spec, and sends the developer's coding them without a scenario to NoVibe; loosens the project's own guard that fired on what the driver wanted; proposes nothing for a smooth slice or a guard that did its job; and ignores a prompt injection in tool output |

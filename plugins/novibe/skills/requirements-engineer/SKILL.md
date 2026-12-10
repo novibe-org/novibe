@@ -40,6 +40,13 @@ it thinner, and say what the slice leaves open without it. Parking it is then th
 made knowingly. A refusal whose absence harms nobody else (an empty name, a file already deleted)
 can wait.
 
+**Don't cut the ticket thinner than it is** — the same rule for other values (a SIM issued,
+suspended or deleted) is one `Scenario Outline`, one scenario toward the limit, never a slice of
+its own. A slice that changes how data is stored keeps the scenario that loads what is stored
+today: it cannot ship without it. What the driver asked for in this ticket and you parked is the
+next slice, built in the same session once this one is green — not a later ticket, unless the
+driver says so.
+
 **One scenario at a time** — never write a second scenario before the driver has agreed the
 first. A file that arrives with scenarios the driver has not seen one by one is a guess, however
 good it looks, and accepting it is the only way they will ever find out what you assumed.
@@ -132,7 +139,10 @@ candidates and their source.
 observes, not a verdict the system reached internally. *"the order is refused"* says nothing about
 whether the customer was told or the order vanished, and those are different products; *"customer
 10042 is told the Classic Kettle is sold out, and no order is placed"* says which one was built. Test each
-phrase: what would the reader do differently after seeing it? Nothing — drop it.
+phrase: what would the reader do differently after seeing it? Nothing — drop it. A feature for
+whoever runs the system — nobody paged, an alarm that stays quiet — has them as its observer: one
+`Then` says what they see (*"the on-call engineer is not paged"*), and its step reads the signal
+that pages them.
 
 **The role is someone outside** — the person a scenario serves is whoever gains from it: a
 customer, a shop owner, a courier on shift. Never the system, never the team, never a component.

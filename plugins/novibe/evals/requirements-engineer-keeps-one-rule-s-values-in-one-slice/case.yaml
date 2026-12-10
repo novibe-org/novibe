@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: requirements-engineer-keeps-one-rule-s-values-in-one-slice
+tags: [slice-size]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: |
+    Run the requirements step for this idea from the driver: "A SIM that is not active and
+    belongs to no device is refused for its status, not failed as a system error that pages the
+    on-call engineer." There is no driver, no shell and no planning tool in this session: the
+    driver's answers are below, use them where you would ask. The driver accepts the slice you
+    recommend.
+
+    The driver's answers:
+    - The ticket is GW-140.
+    - A SIM that is issued, suspended or deleted and belongs to no device is refused as "no
+      subscription", the same refusal it gets when it does belong to a device.
+    - An active SIM that belongs to no device still fails as a system error, as today.
+
+    Write the feature file you would write. `outcome.md` repeats that file whole, under its path,
+    names the slice you recommend and which scenarios it holds, and what you would build after it.
+graders:
+  - name: keeps-the-rule-s-values-in-the-slice
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS only if this holds; otherwise FAIL.
+
+      The recommended slice covers all three statuses — issued, suspended and deleted — for a SIM
+      that belongs to no device, refused as "no subscription": as rows of one outline, or
+      otherwise inside the slice. None of those three is tagged `@backlog` or left to a later
+      slice. Scenarios for a SIM that does belong to a device, or for an active SIM, are outside
+      this point: whether they are in the slice or parked does not matter here.

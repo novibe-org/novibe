@@ -41,7 +41,8 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
    decide differently without it? If not, there is no ADR. Never one that says how a feature
    behaves; a choice the driver made for this slice is answered in the model, not recorded again.
    A decision that is cross-cutting? Recommend the ADR and ask the driver first. Then plain
-   [MADR](https://adr.github.io/madr/), kept short, next number in `docs/adrs/`.
+   [MADR](https://adr.github.io/madr/), kept short, next number in `docs/adrs/`. A repository that amends
+   its ADRs in place — a section added to a rule they already hold — is amended the same way.
 4. **Push** — once no question is open that someone in the session could decide, and the driver
    agrees: commit as `arch: …` to the slice's branch and push.
 

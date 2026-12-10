@@ -26,7 +26,9 @@ rules are set to them (`ADRS_DIR`, the lint's id pattern), never the other way r
    it already runs stays). Either way the skills run scenarios only through `bin/scenarios
    [feature files…]`: it runs the files given, or every feature when given none, leaves out
    `@backlog`, exits non-zero on a failed, undefined, pending or skipped step, says which scenarios
-   were undefined, and is green with no scenario at all.
+   were undefined, and is green with no scenario at all. It takes the verdict from the runner's
+   exit status, or from its machine-readable report (Cucumber Messages, JUnit XML) where the
+   exit status lies — never from its console, which a parallel build interleaves.
 2. **Propose** — one table, a row per concern: the tool, and whether it is kept or added. Ask with
    `AskUserQuestion`, your recommendation first, marked *(Recommended)*; no such tool in this
    session? Number the questions and put your recommendation under each. Ask separately for each
