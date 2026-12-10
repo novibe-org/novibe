@@ -53,7 +53,10 @@ rules are set to them (`ADRS_DIR`, the lint's id pattern), never the other way r
    `gh` and skips every push without it: install it and `gh auth login`. Then seed each of the
    profile's faults, run its check, see it fail, and remove the fault. `bin/scenarios`, profile or
    not, is proven three ways: red on a feature whose one step has no definition, green once that
-   feature is `@backlog`, and running only the feature it is given. Then every check runs green
+   feature is `@backlog`, and running only the feature it is given. And it is committed:
+   repositories often ignore `bin/` and empty it in `make clean`, so `git check-ignore -q
+   bin/scenarios` exits non-zero (a `bin/` rule becomes `bin/*` and `!bin/scenarios`: git never
+   looks inside an ignored folder), and no clean target deletes it. Then every check runs green
    on the repository. A check that stays green on its seeded fault is wired wrong: fix it, never
    report it done.
 7. **Push and open the pull request** — commit by concern (`build: …`, and a formatter's rewrite of
