@@ -10,7 +10,8 @@ model=${ARCHITECTURE_DIR:-docs/architecture}
 adrs=${ADRS_DIR:-docs/adrs}
 found=$(mktemp "${TMPDIR:-/tmp}/nvphase.XXXXXX")
 git rev-list "$base"..HEAD | while read -r sha; do
-  case "$(git log -1 --format=%s "$sha")" in
+  # A repository that puts the ticket first keeps it: "PROJ-12: spec: …", "[PROJ-12] spec: …".
+  case "$(git log -1 --format=%s "$sha" | sed -E 's/^(\[?[A-Z][A-Z0-9_]*-[0-9]+\]?[:,]?[[:space:]]*)+//')" in
     spec:*|spec\(*) phase=spec ;;
     arch:*|arch\(*) phase=arch ;;
     *) phase=code ;;
