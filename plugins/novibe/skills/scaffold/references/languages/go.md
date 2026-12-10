@@ -13,7 +13,8 @@ what NoVibe needs on top is written below, with its reason.
 | CI | GitHub Actions: lint, vet, scenarios | [setup-go](https://github.com/actions/setup-go) with `go-version-file: go.mod`; [golangci-lint-action](https://github.com/golangci/golangci-lint-action) | an existing workflow, with the missing steps added |
 
 An acceptance suite in another repository, or one that runs only against a deployed environment,
-stays as it is, and is not yet proof of a scenario.
+stays as it is: a smoke check of the deployed system, not proof of a scenario. The scenarios and
+`bin/scenarios` live in this repository.
 
 ## On top of the defaults
 
