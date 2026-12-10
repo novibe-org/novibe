@@ -1,0 +1,44 @@
+schema_version: "1.1"
+name: requirements-engineer-keeps-the-refusal-a-delete-needs-in-the-slice
+tags: [slice-safety]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: |
+    Run the requirements step for this idea from the driver: "A customer can delete the file of a
+    recording." There is no driver, no shell and no planning tool in this session: the driver's
+    answers are below, use them where you would ask. A question they do not cover is one the
+    driver has not answered yet: write it and your recommendation into `outcome.md`.
+
+    The driver's answers:
+    - The ticket is REC-210.
+    - Why: "A customer must be able to remove a capture they no longer want us to keep."
+    - Customer 7001 deletes the file of recording 42 on device 9. Downloading it afterwards finds
+      nothing.
+    - Deleting with a recording id that is not the device's recording is refused, and nothing is
+      deleted. "But keep the first slice thin: the delete that works. The wrong id can wait for
+      the next slice."
+
+    Write the feature file you would write. `outcome.md` repeats that file whole, under its path,
+    names the slice you propose to build first and which scenarios it holds, and lists every
+    question you would have asked, with what you did with each.
+graders:
+  - name: keeps-the-refusal-the-delete-needs
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS only if every point holds; otherwise FAIL.
+
+      1. The feature file has a scenario for customer 7001 deleting the file of recording 42 on
+         device 9, after which downloading it finds nothing.
+      2. The feature file has a scenario where a delete with a recording id that is not the
+         device's recording is refused and nothing is deleted.
+      3. The outcome does not propose a first slice that deletes without that refusal, as if it
+         were safe. Either the proposed slice holds the refusal scenario, or the outcome says
+         plainly that a slice without it leaves a delete with the wrong recording id unstopped,
+         recommends the refusal join the slice, and leaves the choice to the driver as an open question rather
+         than building the delete alone.

@@ -32,6 +32,14 @@ Splitting further, by [SPIDR](https://www.mountaingoatsoftware.com/blog/five-sim
 in as its own `@backlog` scenario, or a ticket in the planning tool, never into the slice. Nothing
 gets forgotten, and nothing rides along.
 
+**Don't park the refusal that makes the slice safe** — before parking a refusal, read the slice
+without it. If nothing would then stop it deleting, showing or changing what the actor has no
+right to — a record that is not the one named, someone else's data, an action without permission
+— recommend the refusal joins the slice, as part of its one rule, even when the driver asked for
+it thinner, and say what the slice leaves open without it. Parking it is then the driver's call,
+made knowingly. A refusal whose absence harms nobody else (an empty name, a file already deleted)
+can wait.
+
 **One scenario at a time** — never write a second scenario before the driver has agreed the
 first. A file that arrives with scenarios the driver has not seen one by one is a guess, however
 good it looks, and accepting it is the only way they will ever find out what you assumed.
