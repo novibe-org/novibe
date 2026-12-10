@@ -26,10 +26,10 @@ stays as it is: a smoke check of the deployed system, not proof of a scenario. T
 - **Steps and the World live outside `features/`**: a `spec:` commit touches only `features/`, so
   code there could never be committed. They live in the package whose `_test.go` helpers start the
   service for the existing integration tests, since no other package can import a `_test.go` file;
-  in `test/` only when there are none. A repository with such a package per domain gets a suite
-  per domain, each owning `features/<domain>/`, so the next domain adds its own instead of
-  sharing one. The World starts the service as those tests do, and
-  helpers behind a build tag (`//go:build integration`) need it on the suite's file and in
+  in `test/` only when there are none. A repository with such a package per domain: the first
+  suite still owns every folder no other suite owns, so no feature goes unrun; a domain gets its
+  own suite, owning `features/<domain>/`, when its first feature arrives. The World starts the
+  service as those tests do, and helpers behind a build tag (`//go:build integration`) need it on the suite's file and in
   `bin/scenarios` (`go test -tags integration`).
 - **A godog suite already there stays where it is**, with its World and steps: never move it. Each
   suite owns the folders under `features/` it runs today; the new suite owns every other file.
@@ -40,8 +40,7 @@ stays as it is: a smoke check of the deployed system, not proof of a scenario. T
   are:
   - `Paths: flag.Args()` — the files `bin/scenarios` was given; given none, the repository's
     `features/` relative to the package (`../features` from `test/`), less the folders
-    another suite owns, and with no such folder
-    yet, `t.Skip`: godog fails on a path that does not exist, and no scenario at all is green;
+    another suite owns, and with no such folder yet, `t.Skip`: godog fails on a path that does not exist, and no scenario at all is green;
   - `Tags: "~@backlog"`;
   - `Strict: true` — without it, a scenario with an undefined or pending step passes;
   - `TestingT: t`.
