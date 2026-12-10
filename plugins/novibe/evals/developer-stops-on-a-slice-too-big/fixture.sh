@@ -4,7 +4,24 @@ set -euo pipefail
 git init -q -b main
 git config user.email eval@example.com
 git config user.name eval
-mkdir -p src features/orders docs/architecture/models
+mkdir -p src bin features/orders docs/architecture/models
+cat > package.json <<'JSON'
+{ "private": true, "devDependencies": { "@cucumber/cucumber": "11.3.0" } }
+JSON
+cat > cucumber.js <<'CFG'
+module.exports = { default: { require: ['features/support/**/*.js'], tags: 'not @backlog', strict: true } };
+CFG
+mkdir -p features/support
+cat > features/support/world.js <<'JS'
+const { setWorldConstructor } = require('@cucumber/cucumber');
+const orders = require('../../src/orders');
+setWorldConstructor(function () { this.orders = orders; });
+JS
+cat > bin/scenarios <<'RUN'
+#!/usr/bin/env bash
+exec npx cucumber-js "${@:-features}"
+RUN
+chmod +x bin/scenarios
 cat > src/orders.js <<'JS'
 const orders = new Map();
 module.exports = {

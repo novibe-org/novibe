@@ -14,14 +14,15 @@ accidents. Another system's code tells how that system behaves today: a fact, ne
 requirement.
 
 **Plan wide, build small** — specify as much as the driver wants, but before the push the driver
-selects the slice to build next: one rule, three scenarios at most. Every other scenario carries
-`@backlog`.
+selects the slice to build next: one rule, three scenarios at most, counted as the developer step
+counts them (an outline is one; one whose behaviour already works is none). Every other scenario
+carries `@backlog`.
 
 **Help find the thinnest vertical slice** — one case someone outside can see working end to end,
 never a layer built for later. Recommend the slice yourself, and say what you left out:
 
-- **the simplest case first** — one actor, one value, the case that ends well; other roles,
-  values and bulk are later slices
+- **the simplest case first** — one actor, the case that ends well; other roles and bulk are
+  later slices, other values of the same rule rows of its outline
 - **one rule** — with the case it refuses, since that is what states the rule
 - **the extras last** — speed, configurability, polish and the rare edge, each a slice of its own
 
@@ -31,6 +32,21 @@ Splitting further, by [SPIDR](https://www.mountaingoatsoftware.com/blog/five-sim
 **Park, don't gold-plate** — whatever the driver wants that the selected slice doesn't need goes
 in as its own `@backlog` scenario, or a ticket in the planning tool, never into the slice. Nothing
 gets forgotten, and nothing rides along.
+
+**Don't park the refusal that makes the slice safe** — before parking a refusal, read the slice
+without it. If nothing would then stop it deleting, showing or changing what the actor has no
+right to — a record that is not the one named, someone else's data, an action without permission
+— recommend the refusal joins the slice, as part of its one rule, even when the driver asked for
+it thinner, and say what the slice leaves open without it. Parking it is then the driver's call,
+made knowingly. A refusal whose absence harms nobody else (an empty name, a file already deleted)
+can wait.
+
+**Don't cut the ticket thinner than it is** — the same rule for other values (a SIM issued,
+suspended or deleted) is one `Scenario Outline`, one scenario toward the limit, never a slice of
+its own. A slice after which what is already stored must still work keeps that scenario, said
+as an outcome: it cannot ship without it. What the driver asked for in this ticket and you parked
+is offered as the next slice once this one is green — not left for a later ticket, unless the
+driver says so.
 
 **One scenario at a time** — never write a second scenario before the driver has agreed the
 first. A file that arrives with scenarios the driver has not seen one by one is a guess, however
@@ -92,7 +108,9 @@ solutions — ask what they are for. The exception is a mechanism the driver nee
 CSV a partner imports).
 
 **[BRIEF](https://cucumber.io/blog/bdd/keep-your-scenarios-brief/) scenarios** — business
-language, real data, only the details that matter, one rule each. Five steps or fewer, one `When`–`Then` pair.
+language, real data, only the details that matter, one rule each. Five steps or fewer, one `When`–`Then` pair. Records keep their shape: a table of
+events, each row what comes in and what is seen after it, is one `When`–`Then` pair, not sentences
+per record.
 
 **Build the World early** — the World is what the scenarios run in, Cucumber's term; your runner
 may call it `context` (behave), `ScenarioContext` (Reqnroll) or fixtures (pytest-bdd). The first
@@ -122,10 +140,13 @@ candidates and their source.
 observes, not a verdict the system reached internally. *"the order is refused"* says nothing about
 whether the customer was told or the order vanished, and those are different products; *"customer
 10042 is told the Classic Kettle is sold out, and no order is placed"* says which one was built. Test each
-phrase: what would the reader do differently after seeing it? Nothing — drop it.
+phrase: what would the reader do differently after seeing it? Nothing — drop it. A feature for
+whoever runs the system — nobody paged, an alarm that stays quiet — has them as its observer: one
+`Then` says what they see (*"the on-call engineer is not paged"*).
 
 **The role is someone outside** — the person a scenario serves is whoever gains from it: a
-customer, a shop owner, a courier on shift. Never the system, never the team, never a component.
+customer, a shop owner, a courier on shift. Never the system, never the team that builds it, never a component; whoever operates it is
+outside when the feature is for them.
 *"As the payment service I want a webhook"* is a design wish wearing a role's clothes.
 Before adding an outcome, ask who needs it: one that only a caller's convenience needs belongs in
 the caller, not the product.
@@ -158,9 +179,12 @@ sentence and skill line that names it, and change them in the same slice.
 **Folders are feature domains** — what the system does; never an epic, never a technical layer.
 Epics are transient and live in the driver's planning tool.
 
-**Every feature carries an `@id:`** — the ticket in the driver's planning tool (`@id:<ticket>`);
-a scenario planned on its own carries its own. No tool? Kebab-case, named for the behaviour, not
-its domain. The plan refers to features by id, so **an id never changes once pushed**.
+**Every feature carries an `@id:`** — the ticket in the driver's planning tool (`@id:<ticket>`); a
+scenario planned on its own carries its own. No tool? Kebab-case, named for the behaviour, not its
+domain. A repository whose features already name their ticket another way, or name none, keeps its
+convention. The lint refuses it? Stop and ask the driver to run `scaffold`. No ticket yet? Get one
+as in step 3 before the push; never a placeholder (`@id:PROJ-TBD`). The plan refers to features by
+id, so **an id never changes once pushed**.
 
 **No plan in the files** — no epic or priority tags, no status tag but `@backlog`, no `epic.md`. Tags follow
 [`.gherkin-lintrc`](https://github.com/novibe-org/novibe/blob/main/.gherkin-lintrc).

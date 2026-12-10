@@ -30,5 +30,6 @@ slices in parallel, give each its own session — an [agentbox](https://github.c
 session, or a git worktree each. Move on only when the driver agrees the step is done.
 
 **Skipping is the driver's call.** A step that looks unnecessary — propose skipping it and wait
-for an explicit yes; a slice that changes no structure skips the architecture by the rule above. No spec, no model, no tests yet means create the first one, not skip the
-step.
+for an explicit yes; a slice that changes no structure skips the architecture by the rule above, even with
+no model yet: the first slice that changes structure starts it. No spec or no tests yet means
+create the first one, not skip the step.
