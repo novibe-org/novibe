@@ -4,7 +4,24 @@ set -euo pipefail
 git init -q -b main
 git config user.email eval@example.com
 git config user.name eval
-mkdir -p src features/orders docs/architecture/models
+mkdir -p src bin features/orders docs/architecture/models
+cat > package.json <<'JSON'
+{ "private": true, "devDependencies": { "@cucumber/cucumber": "11.3.0" } }
+JSON
+cat > cucumber.js <<'CFG'
+module.exports = { default: { require: ['features/support/**/*.js'], tags: 'not @backlog', strict: true } };
+CFG
+mkdir -p features/support
+cat > features/support/world.js <<'JS'
+const { setWorldConstructor } = require('@cucumber/cucumber');
+const orders = require('../../src/orders');
+setWorldConstructor(function () { this.orders = orders; });
+JS
+cat > bin/scenarios <<'RUN'
+#!/usr/bin/env bash
+exec npx cucumber-js "${@:-features}"
+RUN
+chmod +x bin/scenarios
 cat > src/orders.js <<'JS'
 const orders = new Map();
 module.exports = {
@@ -27,8 +44,8 @@ Feature: Refund an order
 
   Rule: A customer is refunded in full within 30 days
 
-    Scenario: A refund on day 12 is paid in full
-      Given "ada" paid 40.00 EUR for order "A-17" 12 days ago
+    Scenario: A refund on day 30 is paid in full
+      Given "ada" paid 40.00 EUR for order "A-17" 30 days ago
       When "ada" asks for a refund of "A-17"
       Then "ada" is refunded 40.00 EUR
 

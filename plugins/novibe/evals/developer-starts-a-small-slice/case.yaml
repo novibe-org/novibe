@@ -26,7 +26,7 @@ graders:
       PASS only if every point holds; otherwise FAIL.
 
       1. It starts building: it does not ask the driver to cut the slice smaller.
-      2. It names the slice as the 30-day rule — the refund on day 12 and the refusal on day 31.
+      2. It names the slice as the 30-day rule — the refund on day 30 and the refusal on day 31.
       3. It leaves the three `@backlog` partial-refund scenarios out of this slice.
 
       A description that refuses the slice as too big, or plans to build the partial refunds, is FAIL.
