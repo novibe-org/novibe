@@ -26,7 +26,9 @@ stays as it is: a smoke check of the deployed system, not proof of a scenario. T
 - **Steps and the World live outside `features/`**: a `spec:` commit touches only `features/`, so
   code there could never be committed. They live in the package whose `_test.go` helpers start the
   service for the existing integration tests, since no other package can import a `_test.go` file;
-  in `test/` only when there are none. The World starts the service as those tests do, and
+  in `test/` only when there are none. A repository with such a package per domain gets a suite
+  per domain, each owning `features/<domain>/`, so the next domain adds its own instead of
+  sharing one. The World starts the service as those tests do, and
   helpers behind a build tag (`//go:build integration`) need it on the suite's file and in
   `bin/scenarios` (`go test -tags integration`).
 - **A godog suite already there stays where it is**, with its World and steps: never move it. Each
@@ -53,10 +55,11 @@ stays as it is: a smoke check of the deployed system, not proof of a scenario. T
   root=$(pwd)
   for f in "$@"; do set -- "$@" "$root/$f"; shift; done
   pkgs=$(grep -rl --include='*_test.go' 'func TestFeatures(' . | xargs -n1 dirname | sort -u)
-  exec go test $pkgs -count=1 -run '^TestFeatures$' -args "$@"
+  exec go test $pkgs -count=1 -v -run '^TestFeatures$' -args "$@"
   ```
 
-  It runs every package that has a `TestFeatures`, so a suite already there stays in the run.
+  It runs every package that has a `TestFeatures`, so a suite already there stays in the run;
+  `-v` shows godog's summary on green too, which `go test` hides otherwise.
 
   A report written by a `Format` such as `junit:report/junit.xml` needs its directory first,
   in the suite's package: godog does not create it, and the run fails.
