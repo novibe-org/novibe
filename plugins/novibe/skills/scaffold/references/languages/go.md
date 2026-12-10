@@ -44,6 +44,13 @@ stays as it is: a smoke check of the deployed system, not proof of a scenario. T
   - `Tags: "~@backlog"`;
   - `Strict: true` — without it, a scenario with an undefined or pending step passes;
   - `TestingT: t`.
+- **A step fails its own scenario by returning an error, or through `godog.T(ctx)`** where an
+  assertion library needs a `t` — never through the suite's `t`. `godog.T(ctx).Fatalf` fails only
+  that scenario. The suite's `t` is only for what runs once before the scenarios, such as starting
+  the service. Inside a step or a hook, its `Fatal` aborts the whole
+  run (`subtest may have called FailNow on a parent test`), and no later scenario runs. A helper
+  that takes `*testing.T` or `testing.TB` cannot take `godog.T(ctx)`. The step calls what that
+  helper wraps and returns its error.
 - **`bin/scenarios`** runs from the repository root and re-bases each file it is given there, as
   `go test` runs in the suite's package:
 
