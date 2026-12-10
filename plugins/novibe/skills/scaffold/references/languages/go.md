@@ -22,23 +22,25 @@ stays as it is, and is not yet proof of a scenario.
   golangci-lint is the exception: [its docs](https://golangci-lint.run/docs/welcome/install/local/)
   advise against `go tool` and for the binary, so its exact version is written in the CI step's
   `version:` and in the README's install line.
-- **Steps and the World live outside `features/`**, in `test/`: a `spec:` commit touches only
-  `features/`, so code there could never be committed. The World starts the service as the
-  existing integration tests do.
-- **A godog suite already there stays where it is**, with its World and steps: never move it into
-  `test/`. Each suite owns the folders under `features/` it runs today; the suite in `test/` owns
-  every other file. Given files, a suite runs those it owns and skips (`t.Skip`) when it owns none;
-  given none, it runs all it owns. Taking its `Paths` from `flag.Args()` is the only change it
-  needs.
-- **`test/features_test.go` holds `TestFeatures`**, a
+- **Steps and the World live outside `features/`**: a `spec:` commit touches only `features/`, so
+  code there could never be committed. They live in the package whose `_test.go` helpers start the
+  service for the existing integration tests, since no other package can import a `_test.go` file;
+  in `test/` only when there are none. The World starts the service as those tests do.
+- **A godog suite already there stays where it is**, with its World and steps: never move it. Each
+  suite owns the folders under `features/` it runs today; the new suite owns every other file.
+  Given files, a suite runs those it owns and skips (`t.Skip`) when it owns none; given none, it
+  runs all it owns. Taking its `Paths` from `flag.Args()` is the only change it needs.
+- **The new suite's `TestFeatures`**, in a `features_test.go`, is a
   [`godog.TestSuite`](https://pkg.go.dev/github.com/cucumber/godog#TestSuite) whose `Options`
   are:
-  - `Paths: flag.Args()`, and `../features` when empty — the files `bin/scenarios` was given;
+  - `Paths: flag.Args()` — the files `bin/scenarios` was given; given none, the repository's
+    `features/` relative to the package (`../features` from `test/`), and with no such folder
+    yet, `t.Skip`: godog fails on a path that does not exist, and no scenario at all is green;
   - `Tags: "~@backlog"`;
   - `Strict: true` — without it, a scenario with an undefined or pending step passes;
   - `TestingT: t`.
 - **`bin/scenarios`** runs from the repository root and re-bases each file it is given there, as
-  `go test` runs in `test/`:
+  `go test` runs in the suite's package:
 
   ```sh
   #!/bin/sh
@@ -52,8 +54,8 @@ stays as it is, and is not yet proof of a scenario.
 
   It runs every package that has a `TestFeatures`, so a suite already there stays in the run.
 
-  A report written by a `Format` such as `junit:report/junit.xml` needs its directory first
-  (`test/report/`): godog does not create it, and the run fails.
+  A report written by a `Format` such as `junit:report/junit.xml` needs its directory first,
+  in the suite's package: godog does not create it, and the run fails.
 - **The guards' tools are devDependencies** of a `package.json` that holds only them
   (`"private": true`, exact versions, `node_modules/` ignored): each guard looks for its tool in
   `node_modules/.bin` and skips quietly without it.
