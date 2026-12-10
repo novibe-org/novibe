@@ -13,9 +13,9 @@ red before the code exists, a fault cannot be seeded in a shared environment, an
 and the spec belong to one repository.
 
 Three trials on two Go services with a separate acceptance repository showed the same picture.
-The engineers who built the features never changed the acceptance repository. Its features there
-were months old, even for an area being built that month. Each agent put the proof in the service's
-own repository, even when the driver had asked for the acceptance repository.
+The engineers who built the features never changed the acceptance repository. Its features were
+months old, even for an area being built that month. Each agent put the proof in the service's own
+repository, even when the driver had asked for the acceptance repository.
 
 Where does a scenario live, and what proves it, when the team already has acceptance tests
 elsewhere?
@@ -52,7 +52,7 @@ This repository has no architecture model yet, so this ADR shapes no view.
 
 ## Pros and Cons of the Options
 
-### `bin/scenarios` runs the other repository's suite after a deploy
+### `bin/scenarios` runs the other repository's suite against a deployed environment
 
 * Good, because it tests the real system.
 * Bad, because nothing can be red before the deploy, so no slice is built test-first. A fault

@@ -39,7 +39,7 @@ cucumber-rs) lets its fixtures be the World.
 Not decided here: how a test the repository already has sits behind `bin/scenarios` as the proof
 of a scenario; the results format a runner must write for cockpit (cockpit's ADR-0004 asks for
 Cucumber Messages); and scenarios that live in another repository or run only against a deployed
-environment, which stay as they are and prove nothing yet.
+environment, which stay as they are and prove nothing yet (since decided by ADR 0003).
 
 This repository has no architecture model yet, so this ADR shapes no view.
 
