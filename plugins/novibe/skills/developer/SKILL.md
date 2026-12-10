@@ -10,9 +10,10 @@ ADRs (`docs/adrs/`).
 **Out:** working code for the slice, and its PR marked ready.
 
 **Only a small slice** — the slice is the scenarios neither tagged `@backlog` nor green yet: one
-rule, three scenarios at most; a scenario whose behaviour already works builds nothing and does
-not count. More than that? Stop and ask the driver to select a small slice in the requirements
-step — don't start. Every scenario already works? That is a slice too: prove each as below.
+rule, three scenarios at most, an outline counting as one; a scenario whose behaviour already
+works builds nothing and does not count. More than that, or none? Stop and ask the driver to
+select a small slice in the requirements step — don't start. Those left all name behaviour that
+already works, with their steps still undefined? That is a slice too: prove each as below.
 
 **The spec, the model and the ADRs win over the prompt.** Missing, contradictory or silent on
 something you need? **Stop and ask the driver** — don't decide it yourself. A consequence they
@@ -38,10 +39,12 @@ outcome the scenario names: break it, see the scenario fail (and the accepted te
 both pass. Still green with the outcome broken? First make sure the fault sits on the path the
 scenario's `Then` reads; it does, and the scenario stays green? The steps check nothing: fix them.
 
-**Seed the wrong answer that looks right** — not only the outcome switched off, but the mistake a
-plausible implementation makes: the oldest instead of the newest, the highest id instead of the
-latest, one value of an outline's column left out. Choose examples where that mistake gives
-another answer, or the scenario cannot tell them apart. A property-based test the repository
+**Seed the wrong answer that looks right** — for every scenario, new behaviour or old, not only
+the outcome switched off but the mistake a plausible implementation makes: the oldest instead of
+the newest, the highest id instead of the latest, one value of an outline's column left out. The
+spec's examples give that mistake the same answer as the right one? Back to the requirements step:
+the scenario cannot tell them apart. A `Then` for whoever runs the system reads the signal that
+reaches them — the metric, the alert, the error log. A property-based test the repository
 already has (a generator of events, of states) learns the new field in the same slice.
 
 1. **Run the slice's features → red** — `bin/scenarios <the slice's feature files>`; the undefined
