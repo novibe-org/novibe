@@ -16,19 +16,22 @@ on a fault seeded on purpose, the one it exists to catch, and green on the repos
 **What is already there stays** — a linter, formatter, runner or hook manager the repository
 uses is kept and wired in, never replaced unasked. Replacing one is the driver's call. So are its
 conventions: where its ADRs live and how its features name their ticket — the guards and the lint
-rules are set to them (`ADRS_DIR`, the lint's id pattern), never the other way round.
+rules are set to them (`ADRS_DIR`, the lint's id pattern, or its required tag off where features
+name none), never the other way round.
 
 1. **Detect** — the language from its manifests (`package.json` and `tsconfig.json` mean
    TypeScript), the package manager from the lockfile, and the tools already in use: linter,
    formatter, type checker, BDD runner, CI, hook manager (husky, lefthook), and the NoVibe files
    (`.novibe.yml`, `.githooks/`). Its profile is in `references/languages/<language>.md`; none for
-   this language? Pick the Gherkin runner for the test framework the repository already has (one
-   it already runs stays). Either way the skills run scenarios only through `bin/scenarios
-   [feature files…]`: it runs the files given, or every feature when given none, leaves out
-   `@backlog`, exits non-zero on a failed, undefined, pending or skipped step, says which scenarios
-   were undefined, and is green with no scenario at all. It takes the verdict from the runner's
-   exit status, or from its machine-readable report (Cucumber Messages, JUnit XML) where the
-   exit status lies — never from its console, which a parallel build interleaves.
+   this language? Pick the Gherkin runner for the test framework the repository already has (one it
+   already runs stays). Either way the skills run scenarios only through `bin/scenarios [feature
+   files…]`: it runs the files given, or every feature when given none, leaves out `@backlog`, exits
+   non-zero on a failed, undefined, pending or skipped step, says which scenarios were undefined,
+   and is green with no scenario at all. It takes the verdict from the runner's exit status, or from
+   its machine-readable report (Cucumber Messages, JUnit XML) where the exit status lies — never
+   from its console, which a parallel build interleaves. A module no runner reaches yet joins a
+   runner the repository already has, in its language, before a new runner is added; a suite per
+   package, where the profile asks for one, is not a new runner.
 2. **Propose** — one table, a row per concern: the tool, and whether it is kept or added. Ask with
    `AskUserQuestion`, your recommendation first, marked *(Recommended)*; no such tool in this
    session? Number the questions and put your recommendation under each. Ask separately for each

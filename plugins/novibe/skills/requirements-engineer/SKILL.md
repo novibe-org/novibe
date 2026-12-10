@@ -14,8 +14,9 @@ accidents. Another system's code tells how that system behaves today: a fact, ne
 requirement.
 
 **Plan wide, build small** — specify as much as the driver wants, but before the push the driver
-selects the slice to build next: one rule, three scenarios at most. Every other scenario carries
-`@backlog`.
+selects the slice to build next: one rule, three scenarios at most, counted as the developer step
+counts them (an outline is one; one whose behaviour already works is none). Every other scenario
+carries `@backlog`.
 
 **Help find the thinnest vertical slice** — one case someone outside can see working end to end,
 never a layer built for later. Recommend the slice yourself, and say what you left out:
@@ -178,9 +179,12 @@ sentence and skill line that names it, and change them in the same slice.
 **Folders are feature domains** — what the system does; never an epic, never a technical layer.
 Epics are transient and live in the driver's planning tool.
 
-**Every feature carries an `@id:`** — the ticket in the driver's planning tool (`@id:<ticket>`);
-a scenario planned on its own carries its own. No tool? Kebab-case, named for the behaviour, not
-its domain. The plan refers to features by id, so **an id never changes once pushed**.
+**Every feature carries an `@id:`** — the ticket in the driver's planning tool (`@id:<ticket>`); a
+scenario planned on its own carries its own. No tool? Kebab-case, named for the behaviour, not its
+domain. A repository whose features already name their ticket another way, or name none, keeps its
+convention. The lint refuses it? Stop and ask the driver to run `scaffold`. No ticket yet? Get one
+as in step 3 before the push; never a placeholder (`@id:PROJ-TBD`). The plan refers to features by
+id, so **an id never changes once pushed**.
 
 **No plan in the files** — no epic or priority tags, no status tag but `@backlog`, no `epic.md`. Tags follow
 [`.gherkin-lintrc`](https://github.com/novibe-org/novibe/blob/main/.gherkin-lintrc).

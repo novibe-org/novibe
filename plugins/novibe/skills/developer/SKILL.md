@@ -21,10 +21,10 @@ don't hold, found while building — a migration, a state reset, a change in how
 is the same: stop and ask, and it goes into the model or an ADR through the architect, never into
 an assumption.
 
-**The `.feature` file is what executes** — through `bin/scenarios`, driving the system
-under test over its real interface (HTTP, CLI, library entry), never a stub, never production.
-Tests merely inspired by the spec don't count. No `bin/scenarios` yet? Stop and ask the driver to run
-`scaffold` first.
+**The `.feature` file is what executes** — through `bin/scenarios`, driving the system under test
+over its real interface (HTTP, CLI, library entry), never a stub, never production. Tests merely
+inspired by the spec don't count. No `bin/scenarios` yet, or its runner cannot reach the code the
+slice changes? Stop and ask the driver to run `scaffold` first.
 
 **The World runs end to end** — whatever your runner calls it, it sets up the world the scenarios
 name in the system under test, from synthetic data, never customer data, and grows slice by
@@ -34,24 +34,31 @@ slice; the first slice builds it.
 go red by being missing. Before writing its steps, look for a test the repository already runs that
 checks it, and offer it to the driver, retold in the scenario's words, with what it does not check.
 Accepted? Its step definitions call what that test calls — its helpers and fixtures — instead of
-building them again, and the test stays. Either way, its red comes from a fault seeded in the
+building them again, and the test stays. The steps cannot reach them (Go: another package's
+`_test.go`)? The suite moves to them, as the profile says. Never a helper that bypasses the code
+the scenario's outcome passes through: a fake that never encodes cannot see a bug in the
+encoding. Either way, its red comes from a fault seeded in the
 outcome the scenario names: break it, see the scenario fail (and the accepted test), undo it, see
 both pass. Still green with the outcome broken? First make sure the fault sits on the path the
 scenario's `Then` reads; it does, and the scenario stays green? The steps check nothing: fix them.
 
-**Seed the wrong answer that looks right** — for every scenario, new behaviour or old, not only
-the outcome switched off but the mistake a plausible implementation makes: the oldest instead of
-the newest, the highest id instead of the latest, one value of an outline's column left out. The
-spec's examples give that mistake the same answer as the right one? Back to the requirements step:
-the scenario cannot tell them apart. A `Then` for whoever runs the system reads the signal that
-reaches them — the metric, the alert, the error log. A property-based test the repository
-already has (a generator of events, of states) learns the new field in the same slice.
+**Seed the wrong answer that looks right** — for every scenario, new behaviour or old, not only the
+outcome switched off but the mistake a plausible implementation makes: the oldest instead of the
+newest, the highest id instead of the latest, one value of an outline's column left out. The spec's
+examples give that mistake the same answer as the right one? Back to the requirements step: the
+scenario cannot tell them apart. A mechanism the scenario claims, in its name or a `Given` (the
+cache, a second pod), must matter: switch it off. Still green? The step asserts the mechanism was
+used, or the claim goes back to the requirements step. A `Then` for whoever runs the system reads
+the signal that reaches them — the metric, the alert, the error log. A property-based test the
+repository already has (a generator of events, of states) learns the new field in the same slice.
 
 1. **Run the slice's features → red** — `bin/scenarios <the slice's feature files>`; the undefined
    scenarios are the work list.
 2. **Write the next scenario's step definitions** — dumb, scenario-specific, disposable, their
    values written out: a parameter for a value used once pretends a generality nobody asked for.
-   Steps that differ only in a value are one definition with that value as its parameter.
+   Steps that differ only in a value are one definition with that value as its parameter:
+   `until 3 days ago` and `until 2 hours ago` are one definition that takes the number and the
+   unit.
    It must fail for the right reason: behaviour missing, not broken glue.
 3. **Minimal implementation → green**, by the same run.
 4. **Refactor** with the scenario green, by every heuristic in
@@ -90,7 +97,10 @@ the [ubiquitous language](../../references/ubiquitous-language.md). A concept th
 the field's term; unsure which, offer two or three with their source and ask.
 
 **Unit tests only for pure functions** worth checking on their own — never for libraries,
-frameworks or third-party APIs.
+frameworks or third-party APIs. A parser, codec or comparison of the slice's own is one: its
+unit tests cover the boundaries a scenario does not reach (a malformed value, the edge of a range,
+a list with a gap). Before a refactor rewrites one, a test pins every case the old code
+handled.
 
 ## Done when
 
