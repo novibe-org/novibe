@@ -1,5 +1,5 @@
 #!/bin/sh
-# Each guard in pre-push.d stands alone; this is the order this repository runs them in.
+# NoVibe's guards first, in this order, then every other executable a repository adds here.
 here=$(cd "$(dirname "$0")/pre-push.d" && pwd)
 [ -t 0 ] || refs=$(cat)
 
@@ -23,7 +23,13 @@ if [ "${ALLOW_OTHER_REFS:-}" != "1" ]; then
   fi
 fi
 
-for guard in git code gherkin likec4 madr phases; do
+novibe="git code gherkin likec4 madr phases"
+for guard in $novibe; do
   printf '%s\n' "${refs:-}" | "$here/$guard.sh" "$@" || exit 1
+done
+for guard in "$here"/*; do
+  case " $novibe " in *" $(basename "$guard" .sh) "*) continue ;; esac
+  [ -f "$guard" ] && [ -x "$guard" ] || continue
+  printf '%s\n' "${refs:-}" | "$guard" "$@" || exit 1
 done
 exit 0

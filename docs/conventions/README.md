@@ -28,6 +28,11 @@ By hand it is the same thing. Every guard is a standalone script that exits non-
 refuses, so call the ones you want from your own `pre-push` or `pre-commit` — as
 [`.githooks/pre-push`](../../.githooks/pre-push) does here.
 
+A guard of your own goes into `pre-commit.d/` or `pre-push.d/` as an executable: the entry hooks
+run every one they find after NoVibe's, with the same arguments and, for `pre-push`, the same
+refs on stdin. The entry hooks then stay as released, so an upgrade replaces them instead of
+reporting them changed.
+
 Every guard is overridable except one: the credential path check refuses and means it, because a
 bypass on that one is the only thing it exists to prevent. The rest take an override, since a
 guard you cannot override is a guard people delete.
