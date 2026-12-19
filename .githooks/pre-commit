@@ -1,12 +1,12 @@
 #!/bin/sh
 # NoVibe's guards first, in this order, then every other executable a repository adds here.
 here=$(cd "$(dirname "$0")/pre-commit.d" && pwd)
-novibe="security conflict"
+novibe="security.sh conflict.sh"
 for guard in $novibe; do
-  "$here/$guard.sh" "$@" || exit 1
+  "$here/$guard" "$@" || exit 1
 done
 for guard in "$here"/*; do
-  case " $novibe " in *" $(basename "$guard" .sh) "*) continue ;; esac
+  case " $novibe " in *" $(basename "$guard") "*) continue ;; esac
   [ -f "$guard" ] && [ -x "$guard" ] || continue
   "$guard" "$@" || exit 1
 done

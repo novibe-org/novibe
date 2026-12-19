@@ -23,12 +23,12 @@ if [ "${ALLOW_OTHER_REFS:-}" != "1" ]; then
   fi
 fi
 
-novibe="git code gherkin likec4 madr phases"
+novibe="git.sh code.sh gherkin.sh likec4.sh madr.sh phases.sh"
 for guard in $novibe; do
-  printf '%s\n' "${refs:-}" | "$here/$guard.sh" "$@" || exit 1
+  printf '%s\n' "${refs:-}" | "$here/$guard" "$@" || exit 1
 done
 for guard in "$here"/*; do
-  case " $novibe " in *" $(basename "$guard" .sh) "*) continue ;; esac
+  case " $novibe " in *" $(basename "$guard") "*) continue ;; esac
   [ -f "$guard" ] && [ -x "$guard" ] || continue
   printf '%s\n' "${refs:-}" | "$guard" "$@" || exit 1
 done
