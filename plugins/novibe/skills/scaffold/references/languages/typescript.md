@@ -10,7 +10,7 @@ of them here. Only what NoVibe needs on top is written below, with its reason.
 | Formatter | [Biome](https://biomejs.dev/guides/getting-started/) | `biome init` | Prettier |
 | Type checker | [`tsc`](https://www.typescriptlang.org/tsconfig/) | `tsc --init` | an existing `tsconfig.json` |
 | Guards | `@novibe-org/gherkin-lint-plus`, `likec4`, `madr-lint@0.4.2` | — | — |
-| CI | GitHub Actions: lint, typecheck, test | [setup-node](https://github.com/actions/setup-node) | an existing workflow, with the missing steps added |
+| CI | GitHub Actions `ci.yml`: lint, typecheck, test | [setup-node](https://github.com/actions/setup-node) | an existing workflow, with the missing steps added |
 
 Offer Biome as the linter too, for a repository that wants one tool; oxlint is the default.
 
@@ -31,6 +31,8 @@ The package manager is the one the lockfile names; none, npm.
 - **The guards' tools are devDependencies** — each guard skips quietly without its tool.
 - **Scripts the pipeline runs**: `lint` (`oxlint --deny-warnings && biome format .`), `typecheck`
   (`tsc --noEmit`), `test` (`NODE_OPTIONS='--import tsx' cucumber-js`).
+- **The results as Cucumber Messages**, which every run keeps: in `cucumber.json`,
+  `"format": ["progress", "message:test/results/messages.ndjson"]`.
 
 ## Fault seeding
 
