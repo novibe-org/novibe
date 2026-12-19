@@ -16,6 +16,17 @@ on a fault seeded on purpose, the one it exists to catch, and green on the repos
 **What is already there stays** — a linter, formatter, runner or hook manager the repository
 uses is kept and wired in, never replaced unasked. Replacing one is the driver's call.
 
+**Every run keeps its results** — the record of which scenarios the commit passed, readable by
+any tool that reads [Cucumber Messages](https://github.com/cucumber/messages), the
+[cockpit](https://github.com/novibe-org/cockpit#-connect-a-repository) among them. The BDD runner
+writes them as Cucumber Messages to `test/results/messages.ndjson`, ignored by git; the profile
+says how. `.github/workflows/ci.yml` runs on every push to the default branch and on pull
+requests, and uploads that file as the artifact `test-results` with `actions/upload-artifact`,
+`if: always()`: a run whose tests fail is the one whose results matter most. A runner that can
+write neither Cucumber Messages nor Cucumber JSON, which
+[`@cucumber/json-to-messages`](https://www.npmjs.com/package/@cucumber/json-to-messages)
+converts, is said so in the proposal.
+
 1. **Detect** — the language from its manifests (`package.json` and `tsconfig.json` mean
    TypeScript), the package manager from the lockfile, and the tools already in use: linter,
    formatter, type checker, BDD runner, CI, hook manager (husky, lefthook), and the NoVibe files
@@ -44,8 +55,9 @@ uses is kept and wired in, never replaced unasked. Replacing one is the driver's
    `${CLAUDE_PLUGIN_ROOT}/scripts/fault-seeding.sh`, which seeds each guard's fault in a throwaway
    worktree and prints `red <guard>` for each that refused it. The git guard asks GitHub through
    `gh` and skips every push without it: install it and `gh auth login`. Then seed each of the
-   profile's faults, run its check, see it fail, and remove the fault. Then every check runs green
-   on the repository. A check that stays green on its seeded fault is wired wrong: fix it, never
+   profile's faults, run its check, see it fail, and remove the fault; the BDD runner's fault must
+   also show in `test/results/messages.ndjson`, as a `testStepFinished` with the status
+   `UNDEFINED`. Then every check runs green on the repository. A check that stays green on its seeded fault is wired wrong: fix it, never
    report it done.
 7. **Push and open the pull request** — commit by concern (`build: …`, and a formatter's rewrite of
    existing code as `style: …` on its own), push, `gh pr create --draft`. Dependencies and CI cross
