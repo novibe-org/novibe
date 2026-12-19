@@ -31,13 +31,14 @@ The package manager is the one the lockfile names; none, npm.
 - **The guards' tools are devDependencies** — each guard skips quietly without its tool.
 - **Scripts the pipeline runs**: `lint` (`oxlint --deny-warnings && biome format .`), `typecheck`
   (`tsc --noEmit`), `test` (`NODE_OPTIONS='--import tsx' cucumber-js`).
-- **The results, for the [cockpit](https://github.com/novibe-org/cockpit#-connect-a-repository)**
-  — it shows what the latest run of `.github/workflows/ci.yml` proved, from the artifact
-  `test-results` holding `messages.ndjson`, in Cucumber Messages. In `cucumber.json`:
-  `"format": ["progress", "message:test/results/messages.ndjson"]`, with `test/results/` in
-  `.gitignore`. The workflow runs on every push to the default branch and on pull requests, and
-  uploads the file with `actions/upload-artifact`, `if: always()`: a run whose tests fail is the
-  one whose results matter most.
+- **Every run keeps its results** — the record of which scenarios the commit passed, readable by
+  any tool that reads [Cucumber Messages](https://github.com/cucumber/messages), the
+  [cockpit](https://github.com/novibe-org/cockpit#-connect-a-repository) among them. In
+  `cucumber.json`: `"format": ["progress", "message:test/results/messages.ndjson"]`, with
+  `test/results/` in `.gitignore`. `.github/workflows/ci.yml` runs on every push to the default
+  branch and on pull requests, and uploads that file as the artifact `test-results` with
+  `actions/upload-artifact`, `if: always()`: a run whose tests fail is the one whose results
+  matter most.
 
 ## Fault seeding
 
