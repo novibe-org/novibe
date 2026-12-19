@@ -55,6 +55,9 @@ place() {
   else
     echo "differs $1"
   fi
+  if git check-ignore -q "$1"; then
+    echo "ignored $1: git ignores it, so it would never be committed; \`git check-ignore -v $1\` names the rule, and !$1 in .gitignore unignores it"
+  fi
 }
 
 echo "release v$version${installed:+, installed v$installed}"
