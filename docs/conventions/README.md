@@ -7,7 +7,7 @@ here first. **Take what you want**; every guard stands alone.
 | Convention | Asks for | Enforced by |
 |---|---|---|
 | [Claude Code](claude-code.md) | every Claude session, wherever it runs, turns the guards on | [`.claude/settings.json`](../../.claude/settings.json) |
-| [Git](git.md) | a branch per slice, and what must not be pushed | [`.githooks/pre-push.d/git.sh`](../../.githooks/pre-push.d/git.sh) |
+| [Git](git.md) | a branch per slice, and what must not be committed or pushed | [`.githooks/pre-commit.d/conflict.sh`](../../.githooks/pre-commit.d/conflict.sh), [`.githooks/pre-push.d/git.sh`](../../.githooks/pre-push.d/git.sh) |
 | [Code](code.md) | comments state a constraint the code cannot express | [`.githooks/pre-push.d/code.sh`](../../.githooks/pre-push.d/code.sh) |
 | [Gherkin](gherkin.md) | what a feature file carries, and the tag vocabulary | [`.githooks/pre-push.d/gherkin.sh`](../../.githooks/pre-push.d/gherkin.sh), [`.gherkin-lintrc`](../../.gherkin-lintrc) |
 | [LikeC4](likec4.md) | the architecture model validates, and a pull request shows the reviewer what it changed in it | [`.githooks/pre-push.d/likec4.sh`](../../.githooks/pre-push.d/likec4.sh), [`novibe-org/likec4-architecture-diff-action`](https://github.com/novibe-org/likec4-architecture-diff-action) |
@@ -27,6 +27,11 @@ plain `core.hooksPath`.
 By hand it is the same thing. Every guard is a standalone script that exits non-zero when it
 refuses, so call the ones you want from your own `pre-push` or `pre-commit` — as
 [`.githooks/pre-push`](../../.githooks/pre-push) does here.
+
+A guard of your own goes into `pre-commit.d/` or `pre-push.d/` as an executable: the entry hooks
+run every one they find after NoVibe's, with the same arguments and, for `pre-push`, the same
+refs on stdin. The entry hooks then stay as released, so an upgrade replaces them instead of
+reporting them changed.
 
 Every guard is overridable except one: the credential path check refuses and means it, because a
 bypass on that one is the only thing it exists to prevent. The rest take an override, since a
