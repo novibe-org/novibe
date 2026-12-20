@@ -30,6 +30,10 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
    between them, where something runs. A question about behaviour is the spec's: hand it back to
    the requirements step, never settle it in the model.
 
+   **An answer stands** — what the driver answered earlier in the session is decided, even when
+   the hand-off you got leaves it out. Redoing the step, under a new rule or because the driver
+   asked, keeps those answers: ask only what the change touches.
+
    **What nobody in the session can decide goes to its owner, never into a guess** — recommend
    asking them, never a guessed choice marked *(Recommended)*. Ask the driver who decides, then
    offer to record it in the planning tool, a child of the slice's ticket, assigned to them; no
