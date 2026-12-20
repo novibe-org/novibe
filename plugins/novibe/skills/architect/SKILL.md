@@ -30,6 +30,10 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
    between them, where something runs. A question about behaviour is the spec's: hand it back to
    the requirements step, never settle it in the model.
 
+   **What this skill's rules decide is yours too** — a runtime view a scenario already tells goes:
+   remove it and say so in one line, never ask whether to keep it. Where the skill says to ask the
+   driver, as before an ADR, still ask.
+
    **What nobody in the session can decide goes to its owner, never into a guess** — recommend
    asking them, never a guessed choice marked *(Recommended)*. Ask the driver who decides, then
    offer to record it in the planning tool, a child of the slice's ticket, assigned to them; no
