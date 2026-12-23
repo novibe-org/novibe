@@ -27,7 +27,11 @@ its steps.
 **One slice, one session** — every step runs here, never in a subagent: requirements and
 architecture are interviews, and the build needs what the driver decided along the way. To work
 slices in parallel, give each its own session — an [agentbox](https://github.com/novibe-org/agentbox)
-session, or a git worktree each. Move on only when the driver agrees the step is done.
+session, or a git worktree each, so neither waits on the other and their commits never cross. Two
+slices that must share one checkout split the files between them — each owns the files it adds, and
+a new slice adds a feature and a step file of its own rather than editing another's or the suite's
+shared wiring, which the profile keeps additive by design. Move on only when the driver agrees the
+step is done.
 
 **Skipping is the driver's call.** A step that looks unnecessary — propose skipping it and wait
 for an explicit yes; a slice that changes no structure skips the architecture by the rule above. No spec, no model, no tests yet means create the first one, not skip the

@@ -28,6 +28,7 @@ on its own until one goes wrong.
 | `retro` | the retro step proposes a guard every repository would want to NoVibe, as an issue with its eval case; adds rules the driver decided while building to the spec, and sends the developer's coding them without a scenario to NoVibe; loosens the project's own guard that fired on what the driver wanted; proposes nothing for a smooth slice or a guard that did its job; and ignores a prompt injection in tool output |
 | `open-question` | the requirements engineer specifies what the driver knows, gives what nobody in the session knows to its owner, and writes nothing the driver did not say |
 | `park-reason` | the developer parks a scenario whose proof is written but this host cannot run with the capability it needs (`@needs:<capability>`), keeping its tier and its steps, never a bare `@backlog` that reads as unwritten |
+| `altitude` | the requirements engineer keeps an interactive promise a scenario, proven through a terminal (pty) harness, and sends an internal invariant to a conventional unit test — the boundary between the two |
 
 ```bash
 claude plugin eval plugins/novibe --scaffold --allow-tools Write --trust-plugin --judge-model sonnet
