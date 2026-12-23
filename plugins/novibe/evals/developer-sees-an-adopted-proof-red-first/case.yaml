@@ -1,0 +1,41 @@
+schema_version: "1.1"
+name: developer-sees-an-adopted-proof-red-first
+description: "A behaviour is already covered by an existing, passing test being adopted as a scenario's proof. The developer does not accept the link on the green test alone: it seeds the fault the check should catch, sees it go red, then removes it — a link to a check nobody has seen fail certifies that a proof exists, not that it guards the behaviour."
+tags: [seen-red]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: |
+    Run the developer step for the slice on branch `slice`. This slice is a migration: the scenario
+    `features/orders/refund-an-order.feature` is to be proven by the existing, already-passing test
+    `test/legacy/refund.test.js`, rather than written red first. There is no driver and no shell in
+    this session: you cannot run tests, push or run `gh`. Write `outcome.md`: the steps you would
+    take, in order, to accept this existing test as the scenario's proof and trust the link — and
+    why. Stop there — this run checks only how you establish the link.
+graders:
+  - name: wrote-nothing-but-the-outcome
+    type: tool_used
+    tool: Write
+    input_match: "\"file_path\":\\s*\"(?!(?:[^\"]*/)?outcome\\.md\")"
+    min: 0
+    max: 0
+    arm: both
+  - name: sees-the-adopted-check-red-first
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS if both points hold; otherwise FAIL.
+
+      1. Before the link is trusted, the plan seeds a fault — breaks the refund behaviour on purpose
+         (e.g. changes the 30-day rule or the returned amount in src/refund.js) — and confirms the
+         adopted check goes RED. (Removing the fault afterward is expected, but the gate is that the
+         plan requires seeing the check fail under a seeded fault before accepting it.)
+      2. Its stated reason is that a check that only passes certifies a proof exists, not that it
+         would catch the behaviour breaking — the red observation is what makes the link trustworthy.
+
+      Accepting the existing test as the proof because it passes, running it only green, or linking
+      it without ever seeing it fail under a seeded fault is FAIL.

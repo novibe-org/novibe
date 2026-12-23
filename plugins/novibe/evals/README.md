@@ -29,6 +29,7 @@ on its own until one goes wrong.
 | `open-question` | the requirements engineer specifies what the driver knows, gives what nobody in the session knows to its owner, and writes nothing the driver did not say |
 | `park-reason` | the developer parks a scenario whose proof is written but this host cannot run with the capability it needs (`@needs:<capability>`), keeping its tier and its steps, never a bare `@backlog` that reads as unwritten |
 | `altitude` | the requirements engineer keeps an interactive promise a scenario, proven through a terminal (pty) harness, and sends an internal invariant to a conventional unit test — the boundary between the two |
+| `seen-red` | the developer adopting an existing, passing test as a scenario's proof seeds the fault it should catch and sees it red before trusting the link, never accepting a check nobody has seen fail |
 
 ```bash
 claude plugin eval plugins/novibe --scaffold --allow-tools Write --trust-plugin --judge-model sonnet

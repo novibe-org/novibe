@@ -33,7 +33,11 @@ slice; the first slice builds it.
    scenarios are the work list.
 2. **Write the next scenario's step definitions** — dumb, scenario-specific, disposable, their
    values written out: a parameter for a value used once pretends a generality nobody asked for.
-   It must fail for the right reason: behaviour missing, not broken glue.
+   It must fail for the right reason: behaviour missing, not broken glue. Binding a scenario to a
+   check that already exists and already passes — an existing test adopted as the proof, not
+   written red first — certifies that a proof exists, not that it guards the behaviour: seed the
+   fault it should catch, see it go red, then remove it, and record that red as the link's evidence.
+   A link to a check nobody has seen fail is the same empty `echo` the binding exists to replace.
 3. **Minimal implementation → green**, by the same run.
 4. **Refactor** with the scenario green, by every heuristic in
    [Clean Code](../../references/clean-code.md) — read it before the first refactor; can't? Stop
