@@ -119,6 +119,39 @@ Where your agents run is your choice — locally, in a container, or in the clou
 session keeps slices apart; isolating them, with worktrees or separate sessions, is up to you.
 We use [agentbox](https://github.com/novibe-org/agentbox): one container per session.
 
+### On a labelled issue
+
+Put the label `novibe` on an issue, and NoVibe starts on it without a session: it comments with a
+link to its run, writes a Gherkin spec for the issue and opens it as a draft pull request with the
+assumptions it made. Each repository that wants this calls [our workflow](.github/workflows/novibe.yml)
+from its own `.github/workflows/novibe.yml`, at a [release](#releases) tag:
+
+```yaml
+name: novibe
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  novibe:
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: novibe-org/novibe/.github/workflows/novibe.yml@vX.Y.Z
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+```
+
+It also needs the label `novibe`, the secret `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`, and
+**Allow GitHub Actions to create and approve pull requests** under Settings > Actions > General. An
+organization can set the last two once for all its repositories.
+
+Only someone with write access can start it. Read an issue before you label it: Claude works from its
+title and text, whoever wrote them. HTML comments are left out, but other Markdown can hide text too,
+so look at the source of a stranger's issue.
+
 ## 🗺️ Planning
 
 Feature files live in the repository, grouped by domain — what the system does, never an epic.

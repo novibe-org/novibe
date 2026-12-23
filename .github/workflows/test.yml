@@ -1,0 +1,29 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  spec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx gherkin-lint-plus features
+      - run: npx likec4 validate docs/architecture
+      - name: Install act, which runs the issue workflow
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/act.tar.gz" https://github.com/nektos/act/releases/download/v0.2.99/act_Linux_x86_64.tar.gz
+          echo "244abf6b011257ae959be907d618a8243863991020190c9107e151b545e32cdd  $RUNNER_TEMP/act.tar.gz" | sha256sum -c
+          sudo tar -xzf "$RUNNER_TEMP/act.tar.gz" -C /usr/local/bin act
+      - run: npm test

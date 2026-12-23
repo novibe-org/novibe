@@ -1,0 +1,13 @@
+{
+  "name": "novibe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "cucumber-js"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "13.2.1",
+    "@novibe-org/gherkin-lint-plus": "1.1.1",
+    "likec4": "1.62.0"
+  }
+}

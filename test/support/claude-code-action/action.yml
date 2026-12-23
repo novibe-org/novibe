@@ -1,0 +1,24 @@
+name: Stand-in for anthropics/claude-code-action
+description: Answers as Claude would for issue 12 "Export orders as CSV"
+inputs:
+  github_token: {}
+  claude_code_oauth_token: {}
+  plugin_marketplaces: {}
+  plugins: {}
+  prompt: {}
+  claude_args: {}
+outputs:
+  structured_output:
+    value: ${{ steps.answer.outputs.structured_output }}
+runs:
+  using: composite
+  steps:
+    - id: answer
+      shell: bash
+      run: |
+        grep -q 'Export orders as CSV' issue.md
+        if grep -q 'hidden from the developer' issue.md; then exit 1; fi
+        mkdir -p features/orders test/support
+        echo 'throw new Error("not a spec")' > test/support/world.mjs
+        printf '@id:order-export\nFeature: Export orders as CSV\n' > features/orders/export.feature
+        echo 'structured_output={"assumptions":["The export holds the orders of one month."]}' >> "$GITHUB_OUTPUT"
