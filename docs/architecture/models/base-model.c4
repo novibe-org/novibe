@@ -1,0 +1,48 @@
+specification {
+  element person
+  element system
+  element external
+  element application
+  element library
+  deploymentNode node
+}
+
+model {
+  developer = person 'Developer' {
+    description 'Drives changes to a repo the NoVibe way.'
+  }
+
+  github = external 'GitHub' {
+    description 'Hosts the developer\'s repo, its issues and pull requests, and runs its workflows.'
+  }
+
+  anthropic = external 'Anthropic' {
+    description 'Runs the models Claude Code works with, on the developer\'s Claude subscription.'
+  }
+
+  novibe = system 'NoVibe' {
+    description 'The NoVibe method for coding agents.'
+
+    plugin = library 'Plugin' {
+      description 'The Claude Code plugin with the method\'s skills, reviewer agents and hooks.'
+      technology 'Claude Code plugin, from the marketplace nv-plugins in this repo'
+    }
+    issueWorkflow = application 'Issue workflow' {
+      description 'The reusable workflow that runs NoVibe on one labelled issue of the repo that calls it.'
+      technology 'GitHub Actions, anthropics/claude-code-action'
+    }
+
+    issueWorkflow -> plugin 'installs, and has Claude Code follow its requirements step'
+  }
+
+  developer -> github 'labels issues and reviews pull requests on'
+  github -> novibe.issueWorkflow 'starts, with the issue\'s title and text in the event' {
+    technology 'issues event, type labeled, through a workflow in the developer\'s repo that calls it'
+  }
+  novibe.issueWorkflow -> github 'comments on the issue, pushes a branch and opens a draft pull request on' {
+    technology 'HTTPS and GitHub REST API, with the run\'s own GITHUB_TOKEN'
+  }
+  novibe.issueWorkflow -> anthropic 'runs Claude Code on' {
+    technology 'Claude API, with the token from claude setup-token in the Actions secrets'
+  }
+}

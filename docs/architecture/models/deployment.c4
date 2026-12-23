@@ -1,0 +1,9 @@
+deployment {
+  node githubActions 'GitHub Actions' {
+    node runner 'GitHub-hosted runner' {
+      description 'A fresh virtual machine per run, deleted when the run ends.'
+      technology 'ubuntu-latest'
+      instanceOf novibe.issueWorkflow
+    }
+  }
+}

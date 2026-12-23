@@ -1,0 +1,16 @@
+views {
+  view context {
+    title 'System context'
+    include developer, novibe, github, anthropic
+  }
+
+  view containers of novibe {
+    title 'NoVibe: building blocks'
+    include *
+  }
+
+  deployment view deployment {
+    title 'Deployment'
+    include githubActions, githubActions.runner
+  }
+}
