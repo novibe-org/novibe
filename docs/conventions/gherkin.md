@@ -13,14 +13,27 @@ button they press or which status code comes back. `no-restricted-patterns` refu
 that give a solution away — a starter list: a project whose product *is* an API drops the API
 words from its copy.
 
-The vocabulary is three tags, and a tag outside it fails the lint, so it cannot grow by
-accident:
+The vocabulary is a small, fixed set, and a tag outside it fails the lint, so it cannot grow by
+accident. Two of them answer different questions about a scenario — *where its proof runs* and
+*why it is not running yet* — and they are orthogonal: a scenario may carry both.
 
 | | |
 |---|---|
 | `@id:<key>` | identity, required on every feature — the planning tool's ticket, or a slug without one; a scenario planned on its own may carry its own |
-| `@backlog` | not built yet: future by declaration, not by absence |
-| `@long-running` | slow enough to want excluding from the inner loop deliberately |
+| `@tier:ci` | its proof runs on every push: fast and deterministic, the inner loop and CI both pay for it |
+| `@tier:on-demand` | its proof is infrastructure-bound (containers, an image build, a real terminal) — too slow or too heavy for every push, so it runs on demand, scheduled or before a release |
+| `@backlog` | unwritten: no proof yet, future by declaration, not by absence |
+| `@needs:<capability>` | written but blocked: the steps exist, only the host capability to run them is missing — `@needs:buildkit`, `@needs:pty` |
+
+**Every scenario that has a proof carries exactly one tier** — on the scenario, its `Rule:` or the
+feature, whichever fits; a scenario parked `@backlog` has no proof, so it needs none. The
+[`scenarios` guard](../../.githooks/pre-push.d/scenarios.sh) checks this, that a parked scenario says why (`@backlog` *or*
+`@needs:`, never both, and `@needs:` always names a capability), and — when the profile declares a
+dry run — that a written scenario's steps are defined even while `@needs:` holds its execution
+back. The tier is *where* a proof runs; the park reason is *why* it is not running yet; the
+[cockpit](https://github.com/novibe-org/cockpit) reads both, so an on-demand proof last run
+locally never reads as freshly green, and a scenario blocked on a capability never reads as
+unfinished.
 
 Add to `allowed-tags` what your project actually needs — where a rule came from, who owns it,
 whatever you will really filter on. A rewrite needs several of its own, and the

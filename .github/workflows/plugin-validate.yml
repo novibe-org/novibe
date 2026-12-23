@@ -19,3 +19,5 @@ jobs:
           hooks=$(cat .githooks/VERSION)
           plugin=$(jq -r .version plugins/novibe/.claude-plugin/plugin.json)
           [ "$hooks" = "$plugin" ] || { echo "::error file=.githooks/VERSION::.githooks/VERSION is $hooks but plugin.json is $plugin; bump them together"; exit 1; }
+      - name: The guards refuse the faults they exist to catch
+        run: for t in test/*.t.sh; do echo "# $t"; sh "$t" || exit 1; done

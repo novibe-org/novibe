@@ -134,6 +134,19 @@ the caller, not the product.
 follows necessarily from another is ceremony; something a user will notice with no scenario is a
 missing requirement.
 
+**A scenario, or a conventional unit test — the altitude decides** — a behaviour belongs in a
+`.feature` when someone outside the code would read, agree to or audit it: a promise, a refusal, a
+visible outcome, anything the business, security or a contract turns on. It stays a conventional
+unit test, in the developer's hands, when it is an internal invariant a stakeholder would never
+phrase — escaping, a validation regex, a parser edge, a host-name matcher — reachable from a
+scenario above it and never replacing one. Both are proof; only a scenario needs the driver's
+agreement and a tier, so forcing an invariant into Gherkin makes the spec unreadable, and leaving a
+promise out of it leaves the promise unproven. **A genuinely interactive promise stays a
+scenario** — a command that holds a terminal, keeps a session alive across a dropped connection, or
+refuses a pipe is a promise someone relies on; it is proven through a terminal (pty) harness in the
+World, at `@tier:on-demand` and `@needs:pty` where no terminal is available — never demoted to a
+hopeful unit test, never dropped as "untestable."
+
 **[`Rule:`](https://cucumber.io/blog/bdd/gherkin-rules/) groups what illustrates one business
 rule** — add one once two or more scenarios illustrate it, never a rule without scenarios. Many
 rules in one feature mean the feature is too big: split it.
@@ -162,7 +175,19 @@ Epics are transient and live in the driver's planning tool.
 a scenario planned on its own carries its own. No tool? Kebab-case, named for the behaviour, not
 its domain. The plan refers to features by id, so **an id never changes once pushed**.
 
-**No plan in the files** — no epic or priority tags, no status tag but `@backlog`, no `epic.md`. Tags follow
+**Every scenario the slice builds declares a proof tier** — `@tier:ci` for a proof the inner loop
+and CI run on every push, `@tier:on-demand` for one that will be infrastructure-bound (a container,
+a device, a real terminal) and run on demand. Put it on the feature when they all run the same way,
+on the scenario or its `Rule:` when one differs. Default to `@tier:ci`; mark `@tier:on-demand` only
+when the behaviour plainly needs real infrastructure to show — the developer re-tiers a proof that
+turns out otherwise. A parked `@backlog` scenario has no proof yet, so it carries no tier.
+
+**Park with a reason** — a scenario the slice doesn't build is `@backlog`: unwritten, future by
+declaration. A scenario whose proof you *have* written but this host cannot run is the developer's
+`@needs:<capability>`, not yours — you only park what is not built. Never both.
+
+**No plan in the files** — no epic or priority tags, no status tag but the park reasons above, no
+`epic.md`. Tags follow
 [`.gherkin-lintrc`](https://github.com/novibe-org/novibe/blob/main/.gherkin-lintrc).
 Picking up a `@backlog` feature or scenario means removing the tag here.
 
