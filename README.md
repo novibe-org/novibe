@@ -124,7 +124,8 @@ We use [agentbox](https://github.com/novibe-org/agentbox): one container per ses
 Put the label `novibe` on an issue, and NoVibe starts on it without a session: it comments with a
 link to its run, writes a Gherkin spec for the issue and opens it as a draft pull request with the
 assumptions it made. Each repository that wants this calls [our workflow](.github/workflows/novibe.yml)
-from its own `.github/workflows/novibe.yml`, at a [release](#releases) tag:
+from its own `.github/workflows/novibe.yml`, at a
+[release](#releases) tag, or its commit for one that can never move:
 
 ```yaml
 name: novibe

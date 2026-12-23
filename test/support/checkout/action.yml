@@ -1,0 +1,16 @@
+name: Stand-in for actions/checkout
+description: Checks out NoVibe's marketplace, as act checks out the repo itself
+inputs:
+  repository: {}
+  ref: {}
+  path: {}
+  persist-credentials: {}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TARGET: ${{ inputs.path }}
+      run: |
+        mkdir -p "$TARGET/.claude-plugin"
+        echo '{"name":"nv-plugins"}' > "$TARGET/.claude-plugin/marketplace.json"

@@ -1,0 +1,17 @@
+name: issues
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  novibe:
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/novibe.yml
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

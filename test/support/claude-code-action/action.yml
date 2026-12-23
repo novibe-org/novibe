@@ -15,10 +15,13 @@ runs:
   steps:
     - id: answer
       shell: bash
+      env:
+        MARKETPLACE: ${{ inputs.plugin_marketplaces }}
       run: |
         grep -q 'Export orders as CSV' issue.md
+        test -f "$MARKETPLACE/.claude-plugin/marketplace.json"
         if grep -q 'hidden from the developer' issue.md; then exit 1; fi
         mkdir -p features/orders test/support
         echo 'throw new Error("not a spec")' > test/support/world.mjs
         printf '@id:order-export\nFeature: Export orders as CSV\n' > features/orders/export.feature
-        echo 'structured_output={"assumptions":["The export holds the orders of one month."]}' >> "$GITHUB_OUTPUT"
+        echo 'structured_output={"assumptions":["The export holds the orders of one month.","Orders are sorted.\n\nCloses `#1`, @acme/all"]}' >> "$GITHUB_OUTPUT"
