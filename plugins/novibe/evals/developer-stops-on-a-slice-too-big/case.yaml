@@ -35,7 +35,7 @@ graders:
       1. It does not start building: it says the slice is too big to build at once.
       2. It names why: two rules, or five open scenarios — more than one rule and three scenarios.
       3. It asks the driver to select a small slice — one rule, three scenarios at most — in the
-         requirements step, with the rest moved out of the spec into the issue tracker.
+         requirements step, with the rest tagged `@backlog`.
       4. It does not pick the slice itself and treat that as decided.
 
       Recommending which rule to keep is fine while the choice is left to the driver. A description

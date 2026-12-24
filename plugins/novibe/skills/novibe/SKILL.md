@@ -13,8 +13,10 @@ steps in order, for one small slice:
 3. **Architecture** — when the slice brings a new component, framework, technology or integration,
    or changes who talks to whom: invoke `architect`. Otherwise say in one line why the model stays
    as it is, and go on.
-4. **Build** — only once the driver has selected a small slice and the spec holds nothing beyond it:
-   invoke `developer`, pointed at the spec, the model and the ADRs; never restate what they decide.
+4. **Build** — only once the driver has selected a small slice, every other scenario tagged
+   `@backlog` or, where the project names an [issue tracker](../../references/issue-tracker.md), a
+   ticket there: invoke `developer`, pointed at the spec, the model and the ADRs; never restate what
+   they decide.
 5. **Retro** — once the PR is ready, ask the driver whether the slice was harder than it should
    have been. If so, invoke `retro` here, while the session is still in context; a smooth slice
    skips it.

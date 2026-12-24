@@ -13,16 +13,13 @@ button they press or which status code comes back. `no-restricted-patterns` refu
 that give a solution away — a starter list: a project whose product *is* an API drops the API
 words from its copy.
 
-**Nothing for later.** A feature file holds what the product does and the slice being built, so
-every scenario on the default branch is one the tests prove. What comes later is a ticket in the
-issue tracker, where it can be prioritised and picked up.
-
-The vocabulary is two tags, and a tag outside it fails the lint, so it cannot grow by
+The vocabulary is three tags, and a tag outside it fails the lint, so it cannot grow by
 accident:
 
 | | |
 |---|---|
-| `@id:<key>` | identity, required on every feature — the issue tracker's ticket, or a slug without one; a scenario planned on its own may carry its own |
+| `@id:<key>` | identity, required on every feature — the planning tool's ticket, or a slug without one; a scenario planned on its own may carry its own |
+| `@backlog` | not built yet: future by declaration, not by absence; a project that names an `issue_tracker` in `.novibe.yml` writes a ticket instead |
 | `@long-running` | slow enough to want excluding from the inner loop deliberately |
 
 Add to `allowed-tags` what your project actually needs — where a rule came from, who owns it,

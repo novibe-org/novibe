@@ -32,10 +32,10 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
 
    **What nobody in the session can decide goes to its owner, never into a guess** — recommend
    asking them, never a guessed choice marked *(Recommended)*. Ask the driver who decides, then
-   offer to record it in the [issue tracker](../../references/issue-tracker.md), a child of the
-   slice's ticket, assigned to them; can't reach it, give the driver the question and its owner to
-   plan. Place only what is decided: the element it concerns waits for the answer, and nothing is
-   modelled as if the driver had chosen. The selected slice needs it? The slice waits too: hand back to the requirements step to
+   offer to record it in the planning tool, a child of the slice's ticket, assigned to them; no
+   tool connected, give the driver the question and its owner to plan. Place only what is decided:
+   the element it concerns waits for the answer, and nothing is modelled as if the driver had
+   chosen. The selected slice needs it? The slice waits too: hand back to the requirements step to
    select one that doesn't.
 3. **ADR only if warranted** — default to none. Before writing one, ask: would a later slice
    decide differently without it? If not, there is no ADR. Never one that says how a feature

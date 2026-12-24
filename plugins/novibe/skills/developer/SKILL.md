@@ -9,10 +9,9 @@ description: "Build one slice test-first: the Gherkin scenarios run as the tests
 ADRs (`docs/adrs/`).
 **Out:** working code for the slice, and its PR marked ready.
 
-**Only a small slice** — the slice is the scenarios not green yet: one rule, three scenarios at
-most. More than that, or none? Stop and ask the driver to select a small slice in the requirements
-step, and to move the rest out of the spec into the
-[issue tracker](../../references/issue-tracker.md) — don't start.
+**Only a small slice** — the slice is the scenarios neither tagged `@backlog` nor green yet: one
+rule, three scenarios at most. More than that, or none? Stop and ask the driver to select a small
+slice in the requirements step — don't start.
 
 **The spec, the model and the ADRs win over the prompt.** Missing, contradictory or silent on
 something you need? **Stop and ask the driver** — don't decide it yourself.
@@ -35,7 +34,7 @@ slice; the first slice builds it.
 4. **Refactor** with the scenario green, by every heuristic in
    [Clean Code](../../references/clean-code.md) — read it before the first refactor; can't? Stop
    and ask the driver — and commit.
-5. **Repeat** until every scenario is green.
+5. **Repeat** until every scenario is green or tagged `@backlog`.
 6. **Review** — start the reviewers whose trigger the slice meets, in parallel, in one message:
    - **`security-review`** when it crosses a trust boundary — an entry point, auth or crypto,
      untrusted input reaching an interpreter, one tenant's data, secrets or TLS, dependencies or
@@ -60,7 +59,8 @@ fixes, not once more before the push. It is slow, and the pipeline runs it on ev
 there is fixed like any other red.
 
 **The spec is read-only** — a scenario that is wrong or unimplementable goes back to the
-requirements step; never bend the `.feature` file.
+requirements step; never bend the `.feature` file. Scenarios not built in this slice keep their
+`@backlog` tag.
 
 **Code takes the spec's and the model's words** — types, functions and step definitions alike, by
 the [ubiquitous language](../../references/ubiquitous-language.md). A concept they don't name takes
@@ -71,6 +71,6 @@ frameworks or third-party APIs.
 
 ## Done when
 
-Every scenario is green, the pipeline's suite passes, there is no code the scenarios don't
-need, the reviewers its triggers call for ran, their findings are fixed or open with a reason, and
-the PR is ready.
+Every scenario is green or tagged `@backlog`, the pipeline's suite passes, there is no code the
+scenarios don't need, the reviewers its triggers call for ran, their findings are fixed or open
+with a reason, and the PR is ready.

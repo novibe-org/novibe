@@ -123,20 +123,23 @@ We use [agentbox](https://github.com/novibe-org/agentbox): one container per ses
 
 Feature files live in the repository, grouped by domain — what the system does, never an epic.
 **The plan doesn't:** epics, priorities and how a slice is split change all the time, so they
-belong in your issue tracker — GitHub Issues, Jira, whatever you already use. So does everything a
-slice leaves for later: a feature file holds only what is built. Tag a feature, or a scenario planned on its own, with its ticket as its id
+belong in a planning tool — Jira, [cockpit](https://github.com/novibe-org/cockpit), whatever you
+already use. Tag a feature, or a scenario planned on its own, with its ticket as its id
 (`@id:<ticket>`) and the tool keeps the rest.
 
 The vision, the epic and why it matters usually come first, in that tool; NoVibe splits it down
 into slices. Ask `requirements-engineer` to create the slice's ticket under the epic — or the epic
-itself — when your tracker is connected. More of this will be automated.
+itself — when your tool is connected. More of this will be automated.
 
-GitHub Issues is the default where the repository is on GitHub. Anything else goes in `.novibe.yml`:
+What a slice leaves for later stays in the feature file, tagged `@backlog`. Rather have it as tickets,
+to prioritise and pick up? Name your issue tracker in `.novibe.yml`, and NoVibe offers those instead:
 
 ```yaml
 issue_tracker: jira
 project: PAY
 ```
+
+`@backlog` scenarios you already have stay valid; `/novibe:scaffold` offers to move them.
 
 ## 📚 Examples
 
@@ -175,7 +178,7 @@ each one. Or adopt them by hand, copying from where each file already lives, at 
 
 | Copy | For |
 |---|---|
-| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through, and names its issue tracker; a comment is enough |
+| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough; `issue_tracker` turns work for later into tickets |
 | [`.githooks/`](.githooks/) | the entry hooks, and the guards in `pre-push.d/` and `pre-commit.d/` |
 | [`.gherkin-lintrc`](.gherkin-lintrc) | the feature-file lint |
 | [`.madrlintrc.json`](.madrlintrc.json) | the ADR lint |

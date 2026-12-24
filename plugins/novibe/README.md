@@ -70,7 +70,7 @@ ships no MCP server, and sends nothing anywhere of its own. `scaffold` downloads
 from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
 its marketplace installs it too; from the Directory, install it with
 `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global`. It works through the tools your session already has: files
-in your repository, and an issue tracker such as Jira only if you connected one.
+in your repository, and a planning tool such as Jira only if you connected one.
 
 ## More
 

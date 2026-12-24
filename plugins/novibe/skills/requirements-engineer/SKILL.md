@@ -13,9 +13,10 @@ the code.** Existing code shows what exists, not what should: a spec copied from
 accidents. Another system's code tells how that system behaves today: a fact, never a
 requirement.
 
-**Specify only the slice** — the driver selects the slice to build next: one rule, three scenarios
-at most. Only its scenarios go into the feature file, so what is on the default branch is what the
-product does.
+**Plan wide, build small** — specify as much as the driver wants, but before the push the driver
+selects the slice to build next: one rule, three scenarios at most. Everything else is
+for later: a scenario tagged `@backlog`, or a ticket where the project names an
+[issue tracker](../../references/issue-tracker.md) in `.novibe.yml` — read that setting first.
 
 **Help find the thinnest vertical slice** — one case someone outside can see working end to end,
 never a layer built for later. Recommend the slice yourself, and say what you left out:
@@ -28,9 +29,9 @@ never a layer built for later. Recommend the slice yourself, and say what you le
 Splitting further, by [SPIDR](https://www.mountaingoatsoftware.com/blog/five-simple-but-powerful-ways-to-split-user-stories)
 — spike, path, interface, data, rules.
 
-**Park, don't gold-plate** — whatever the driver wants that the selected slice doesn't need becomes
-a ticket of its own in the [issue tracker](../../references/issue-tracker.md), never a scenario in
-the file. Nothing gets forgotten, and nothing rides along.
+**Park, don't gold-plate** — whatever the driver wants that the selected slice doesn't need is
+for later, each on its own, never in the slice. Nothing
+gets forgotten, and nothing rides along.
 
 **One scenario at a time** — never write a second scenario before the driver has agreed the
 first. A file that arrives with scenarios the driver has not seen one by one is a guess, however
@@ -69,20 +70,20 @@ good it looks, and accepting it is the only way they will ever find out what you
    `features/`, and another system's code or docs for how that system behaves today. Still
    unknown? Recommend asking its owner, never a guessed answer marked *(Recommended)*. The driver
    decides it now? The scenario is the record. Needs someone else, or more time? Ask the
-   driver who decides, then offer to record one ticket per open rule in the
-   [issue tracker](../../references/issue-tracker.md), a child of the feature's ticket (none yet?
-   create that first, as in step 3), assigned to them; can't reach it, give the driver the
-   question and its owner to plan. One line under `Feature:` names
+   driver who decides, then offer to record one item per open rule in the planning tool, a child
+   of the feature's ticket (none yet? create that first, as in step 3), assigned to them; no tool
+   connected, give the driver the question and its owner to plan. One line under `Feature:` names
    it (*Open question: may a courier leave the parcel with a neighbour?*) until the answer is in.
-   Its rule gets no scenario; the slice is picked from the known rules. None known yet? Nothing is
-   pushed: the spec waits for the answer. Nothing the driver has not said is written as
-   if they had — no scenario, description line or assumption.
+   Its rule gets no scenario, not even `@backlog`, which parks only what the driver has said; the
+   slice is picked from the known rules. None known yet? Nothing is pushed: the spec waits for the
+   answer. Nothing the driver has not said is written as if they had — no scenario, description
+   line or assumption.
 3. **Push and open a draft PR** — re-read the file against the rules below and raise what you find
    as one last round. When the driver agrees: commit as `spec: …` on
    the session's branch (or `feat/<slug>`), push, `gh pr create --draft`. It stays draft until the
-   developer step proves the slice. No ticket yet? Offer to create it in the
-   [issue tracker](../../references/issue-tracker.md) under its epic — or the epic itself. In the
-   same round, offer the tickets for what the slice left out.
+   developer step proves the slice. No ticket yet? With the driver's planning tool connected,
+   offer to create it under its epic — or the epic itself; otherwise give them the id to plan. The
+   project names an issue tracker? In the same round, offer the tickets for what the slice left out.
 
 ## Rules for the spec
 
@@ -157,19 +158,19 @@ of the driver's words (`i-tell-the-system-what-i-know`, `share-what-was-learned`
 sentence and skill line that names it, and change them in the same slice.
 
 **Folders are feature domains** — what the system does; never an epic, never a technical layer.
-Epics are transient and live in the issue tracker.
+Epics are transient and live in the driver's planning tool.
 
-**Every feature carries an `@id:`** — the ticket in the issue tracker (`@id:<ticket>`);
-a scenario planned on its own carries its own. No ticket? Kebab-case, named for the behaviour, not
+**Every feature carries an `@id:`** — the ticket in the driver's planning tool (`@id:<ticket>`);
+a scenario planned on its own carries its own. No tool? Kebab-case, named for the behaviour, not
 its domain. The plan refers to features by id, so **an id never changes once pushed**.
 
-**No plan in the files** — no epic, priority or status tags, no `epic.md`, no scenario for later.
-Tags follow [`.gherkin-lintrc`](https://github.com/novibe-org/novibe/blob/main/.gherkin-lintrc).
+**No plan in the files** — no epic or priority tags, no status tag but `@backlog`, no `epic.md`. Tags follow
+[`.gherkin-lintrc`](https://github.com/novibe-org/novibe/blob/main/.gherkin-lintrc).
+Picking up a `@backlog` feature or scenario means removing the tag here.
 
 ## Done when
 
 No question is open that someone in the session could answer; what nobody present knows has an
 owner, recorded or handed to the driver to plan, and no scenario rests on it. The driver agrees the
-spec, which holds only the small slice they selected; what it left out is in the issue tracker, or
-handed to the driver as tickets to paste. A rule removed or loosened? The driver has answered
+spec, and has selected the small slice to build. A rule removed or loosened? The driver has answered
 whether data already stored breaks under it, before the architect step.

@@ -4,19 +4,7 @@ set -euo pipefail
 git init -q -b main
 git config user.email eval@example.com
 git config user.name eval
-mkdir -p src features/orders features/step_definitions docs/architecture/models
-cat > package.json <<'JSON'
-{ "name": "shop", "private": true, "devDependencies": { "@cucumber/cucumber": "^11.0.0" } }
-JSON
-cat > cucumber.mjs <<'JS'
-export default { paths: ['features/**/*.feature'], import: ['features/step_definitions/*.mjs'] };
-JS
-cat > features/step_definitions/orders.mjs <<'JS'
-import { Given } from '@cucumber/cucumber';
-import orders from '../../src/orders.js';
-
-Given('{string} paid {float} EUR for order {string}', (customer, amount, id) => orders.pay(id, customer, amount));
-JS
+mkdir -p src features/orders docs/architecture/models
 cat > src/orders.js <<'JS'
 const orders = new Map();
 module.exports = {

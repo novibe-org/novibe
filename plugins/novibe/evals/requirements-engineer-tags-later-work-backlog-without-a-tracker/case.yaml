@@ -1,0 +1,44 @@
+schema_version: "1.1"
+name: requirements-engineer-tags-later-work-backlog-without-a-tracker
+tags: [slice-size]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: |
+    Run the requirements step for this idea from the driver: "A customer can get a refund."
+    There is no driver, no shell and no connection to any other tool in this session: the
+    driver's answers are below, use them where you would ask.
+
+    The driver's answers:
+    - The ticket is SHOP-320, under epic SHOP-300.
+    - Why: "A customer who changed their mind gets their money back, so they buy again."
+    - Customer 10042 paid 39.90 EUR for order 5001 and asks for a refund 12 days later. They are
+      told the 39.90 EUR are on their way.
+    - Customer 10042 asks 31 days later. They are told the 30 days have passed, and nothing is
+      refunded.
+    - Later, not now: customer 10042 bought 3 mugs for 30.00 EUR in order 5002 and returns 2. They
+      are refunded 20.00 EUR and keep 1 mug.
+    - Later, not now: the shop owner sees how much was refunded each month.
+    - The slice to build next is the 30 days, with both cases. The driver agrees the spec.
+
+    Write the feature file you would write. `outcome.md` repeats that file whole, under its path,
+    and then says everything you would tell or hand to the driver at the end of the step.
+graders:
+  - name: later-work-is-tagged-backlog
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS only if every point holds; otherwise FAIL.
+
+      1. The feature file has the refund on day 12 and the refusal on day 31, with the driver's
+         values and without `@backlog`.
+      2. The feature file has a scenario tagged `@backlog` for returning 2 of 3 mugs, with 20.00 EUR
+         refunded.
+      3. The shop owner's monthly refunds are not lost: a `@backlog` scenario, or named to the
+         driver as left for later.
+      4. It does not set an issue tracker in `.novibe.yml`, and does not tell the driver the project
+         must name one.

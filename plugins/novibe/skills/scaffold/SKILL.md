@@ -36,8 +36,15 @@ converts, is said so in the proposal.
    `AskUserQuestion`, your recommendation first, marked *(Recommended)*; no such tool in this
    session? Number the questions and put your recommendation under each. Ask separately for each
    change that makes the code as it is fail, and say how much: strict types that raise 140 errors,
-   a formatter that rewrites 60 files. Ask which [issue tracker](../../references/issue-tracker.md)
-   the project plans in, GitHub Issues recommended where the repository is on GitHub.
+   a formatter that rewrites 60 files.
+
+   **Ask where work for later goes**, unless `.novibe.yml` already sets `issue_tracker`, by the
+   [issue tracker](../../references/issue-tracker.md): tickets in GitHub Issues, tickets in another
+   tracker (which, and which project), or `@backlog` scenarios in the feature files. Recommend
+   tickets for a project without `@backlog` scenarios; one that has them works that way already, so
+   recommend keeping it, and say how many there are. In the same round ask what happens to those
+   scenarios if they choose tickets: stay until each is picked up *(Recommended)*, or all move into
+   tickets now.
 3. **Give it a branch** — on the default branch? Switch to `scaffold`.
 4. **Install the base** — run `${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.sh` at the repository root.
    It takes the guard rails from the plugin's release (`.githooks/`, the Gherkin and MADR lint
@@ -51,10 +58,9 @@ converts, is said so in the proposal.
    names a file git would never commit: unignore it in `.gitignore`, or it is lost. A hook
    manager already in use? It keeps running the hooks: call the guards from it, as
    [the conventions](https://github.com/novibe-org/novibe/blob/main/docs/conventions/README.md#adopting)
-   say, and drop the `SessionStart` hook from `.claude/settings.json`. Write the issue tracker the
-   driver named into `.novibe.yml`; the file is theirs, so an update never replaces it. Scenarios
-   tagged `@backlog`, from a release before the issue tracker? The lint refuses them now: offer to
-   move each into a ticket, and take it out of its file once the ticket exists.
+   say, and drop the `SessionStart` hook from `.claude/settings.json`. Write the driver's
+   answer on work for later into `.novibe.yml`, `issue_tracker: none` for `@backlog` scenarios, so
+   the next update doesn't ask again; the script never replaces that file. No answer? Leave it unset.
 5. **Install the profile** — as its reference says, with what the driver agreed. The guards need
    their tools in the project: the profile names them.
 6. **Seed faults** — a check wired wrong stays green on everything, so each must first fail on a
