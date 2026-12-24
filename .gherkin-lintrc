@@ -8,7 +8,7 @@
     "\\bendpoints?\\b", "\\bstatus code\\b", "\\bHTTP\\b", "\\bJSON\\b", "\\bSQL\\b"
   ] }],
 
-  "allowed-tags": ["on", { "patterns": ["^@id:.+$", "^@backlog$", "^@long-running$"] }],
+  "allowed-tags": ["on", { "patterns": ["^@id:.+$", "^@backlog$", "^@needs:[a-z0-9][a-z0-9-]*$", "^@tier:(ci|on-demand)$"] }],
   "no-duplicate-tags": "on",
   "no-superfluous-tags": "on",
   "no-homogenous-tags": "on",

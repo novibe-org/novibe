@@ -9,7 +9,8 @@ description: "Build one slice test-first: the Gherkin scenarios run as the tests
 ADRs (`docs/adrs/`).
 **Out:** working code for the slice, and its PR marked ready.
 
-**Only a small slice** — the slice is the scenarios neither tagged `@backlog` nor green yet: one
+**Only a small slice** — the slice is the scenarios neither parked (`@backlog` or `@needs:`) nor
+green yet: one
 rule, three scenarios at most. More than that, or none? Stop and ask the driver to select a small
 slice in the requirements step — don't start.
 
@@ -18,8 +19,11 @@ something you need? **Stop and ask the driver** — don't decide it yourself.
 
 **The `.feature` file is what executes** — through the project's BDD runner, driving the system
 under test over its real interface (HTTP, CLI, library entry), never a stub, never production.
-Tests merely inspired by the spec don't count. No runner yet? Stop and ask the driver to run
-`scaffold` first.
+Tests merely inspired by the spec don't count. A system under test that owns a terminal — a TUI, a
+session that survives a dropped connection, a command that refuses a pipe — is driven over a real
+terminal through the profile's pty helper, not a plain child process; that proof is
+`@tier:on-demand`, and `@needs:pty` on a host with no controlling terminal. No runner yet? Stop and
+ask the driver to run `scaffold` first.
 
 **The World runs end to end** — whatever your runner calls it, it sets up the world the scenarios
 name in the system under test, from synthetic data, never customer data, and grows slice by
@@ -29,12 +33,23 @@ slice; the first slice builds it.
    scenarios are the work list.
 2. **Write the next scenario's step definitions** — dumb, scenario-specific, disposable, their
    values written out: a parameter for a value used once pretends a generality nobody asked for.
-   It must fail for the right reason: behaviour missing, not broken glue.
+   It must fail for the right reason: behaviour missing, not broken glue. Binding a scenario to a
+   check that already exists and already passes — an existing test adopted as the proof, not
+   written red first — certifies that a proof exists, not that it guards the behaviour: seed the
+   fault it should catch, see it go red, then remove it, and record that red as the link's evidence.
+   A link to a check nobody has seen fail is the same empty `echo` the binding exists to replace.
 3. **Minimal implementation → green**, by the same run.
 4. **Refactor** with the scenario green, by every heuristic in
    [Clean Code](../../references/clean-code.md) — read it before the first refactor; can't? Stop
    and ask the driver — and commit.
-5. **Repeat** until every scenario is green or tagged `@backlog`.
+5. **Repeat** until every scenario is green or parked. Each green proof carries its tier —
+   `@tier:ci` when the run you just made is fast and deterministic, `@tier:on-demand` when it drove
+   real infrastructure (a container, a device, a terminal) and is too heavy for every push; move a
+   scenario's tier when its proof turns out otherwise. A scenario whose steps you have **written**
+   but this host cannot run — no image builder, no pty — is `@needs:<capability>`
+   (`@needs:buildkit`, `@needs:pty`), never `@backlog`: it keeps its tier and its steps, and the
+   `scenarios` guard still holds it to having them. `@backlog` is only for a scenario with no proof
+   at all.
 6. **Review** — start the reviewers whose trigger the slice meets, in parallel, in one message:
    - **`security-review`** when it crosses a trust boundary — an entry point, auth or crypto,
      untrusted input reaching an interpreter, one tenant's data, secrets or TLS, dependencies or
@@ -60,7 +75,8 @@ there is fixed like any other red.
 
 **The spec is read-only** — a scenario that is wrong or unimplementable goes back to the
 requirements step; never bend the `.feature` file. Scenarios not built in this slice keep their
-`@backlog` tag.
+park tag. A tier or a `@needs:<capability>` reason is not bending the spec: it records where a
+proof runs and why it cannot run here — add it on the scenario, its `Rule:` or the feature.
 
 **Code takes the spec's and the model's words** — types, functions and step definitions alike, by
 the [ubiquitous language](../../references/ubiquitous-language.md). A concept they don't name takes
@@ -71,6 +87,7 @@ frameworks or third-party APIs.
 
 ## Done when
 
-Every scenario is green or tagged `@backlog`, the pipeline's suite passes, there is no code the
+Every scenario is green or parked (`@backlog` unwritten, `@needs:<capability>` blocked), each proof
+carries exactly one tier, the pipeline's `@tier:ci` suite passes, there is no code the
 scenarios don't need, the reviewers its triggers call for ran, their findings are fixed or open
 with a reason, and the PR is ready.
