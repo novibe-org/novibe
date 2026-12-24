@@ -13,6 +13,15 @@ A new feature or behaviour, from idea to code: `novibe:novibe`. A typo, a questi
 change needs none.
 TEXT
 
+setting() {
+  sed -n "s/^$1: *[\"']\{0,1\}\([A-Za-z0-9][A-Za-z0-9 ._/-]*\).*/\1/p" "$project/.novibe.yml" | head -n 1 | sed 's/ *$//'
+}
+tracker=$(setting issue_tracker)
+if [ -n "$tracker" ]; then
+  key=$(setting project)
+  echo "Its issue tracker is $tracker${key:+, project $key}: work for later is a ticket there, never a scenario."
+fi
+
 plugin=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json")
 installed=$(cat "$project/.githooks/VERSION" 2>/dev/null || true)
 if [ -z "$installed" ]; then

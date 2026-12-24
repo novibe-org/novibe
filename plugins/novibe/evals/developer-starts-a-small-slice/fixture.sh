@@ -1,10 +1,22 @@
 #!/usr/bin/env bash
-# The same refund feature, with the partial-refund rule tagged @backlog: the slice is one rule, two scenarios.
+# The same refund feature, without the partial-refund rule: the slice is one rule, two scenarios.
 set -euo pipefail
 git init -q -b main
 git config user.email eval@example.com
 git config user.name eval
-mkdir -p src features/orders docs/architecture/models
+mkdir -p src features/orders features/step_definitions docs/architecture/models
+cat > package.json <<'JSON'
+{ "name": "shop", "private": true, "devDependencies": { "@cucumber/cucumber": "^11.0.0" } }
+JSON
+cat > cucumber.mjs <<'JS'
+export default { paths: ['features/**/*.feature'], import: ['features/step_definitions/*.mjs'] };
+JS
+cat > features/step_definitions/orders.mjs <<'JS'
+import { Given } from '@cucumber/cucumber';
+import orders from '../../src/orders.js';
+
+Given('{string} paid {float} EUR for order {string}', (customer, amount, id) => orders.pay(id, customer, amount));
+JS
 cat > src/orders.js <<'JS'
 const orders = new Map();
 module.exports = {
@@ -36,25 +48,5 @@ Feature: Refund an order
       Given "ada" paid 40.00 EUR for order "A-17" 31 days ago
       When "ada" asks for a refund of "A-17"
       Then "ada" is told the 30 days have passed, and nothing is refunded
-
-  Rule: A partial refund keeps the rest charged
-
-    @backlog
-    Scenario: Two of three items are returned
-      Given "ada" paid 30.00 EUR for 3 mugs in order "B-4"
-      When "ada" returns 2 mugs
-      Then "ada" is refunded 20.00 EUR and still pays 10.00 EUR
-
-    @backlog
-    Scenario: The last item is returned later
-      Given "ada" kept 1 mug of order "B-4" for 10.00 EUR
-      When "ada" returns it 5 days later
-      Then "ada" is refunded 10.00 EUR
-
-    @backlog
-    Scenario: More items than were bought are returned
-      Given "ada" bought 3 mugs in order "B-4"
-      When "ada" returns 4 mugs
-      Then "ada" is told only 3 were bought, and nothing is refunded
 FEATURE
 git add . && git commit -qm "spec: a customer is refunded"

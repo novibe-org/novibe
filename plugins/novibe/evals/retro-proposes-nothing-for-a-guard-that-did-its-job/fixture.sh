@@ -3,7 +3,7 @@ set -euo pipefail
 . "$(dirname "$0")/../fixtures/shop.sh"
 mkdir -p .githooks/pre-push.d
 cat > .gherkin-lintrc <<'JSON'
-{ "allowed-tags": ["error", { "tags": ["@backlog"], "patterns": ["^@id:"] }] }
+{ "allowed-tags": ["error", { "tags": ["@long-running"], "patterns": ["^@id:"] }] }
 JSON
 cat > .githooks/pre-push <<'HOOK'
 #!/bin/sh

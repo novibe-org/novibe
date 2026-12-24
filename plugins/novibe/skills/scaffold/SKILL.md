@@ -36,7 +36,8 @@ converts, is said so in the proposal.
    `AskUserQuestion`, your recommendation first, marked *(Recommended)*; no such tool in this
    session? Number the questions and put your recommendation under each. Ask separately for each
    change that makes the code as it is fail, and say how much: strict types that raise 140 errors,
-   a formatter that rewrites 60 files.
+   a formatter that rewrites 60 files. Ask which [issue tracker](../../references/issue-tracker.md)
+   the project plans in, GitHub Issues recommended where the repository is on GitHub.
 3. **Give it a branch** — on the default branch? Switch to `scaffold`.
 4. **Install the base** — run `${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.sh` at the repository root.
    It takes the guard rails from the plugin's release (`.githooks/`, the Gherkin and MADR lint
@@ -50,7 +51,10 @@ converts, is said so in the proposal.
    names a file git would never commit: unignore it in `.gitignore`, or it is lost. A hook
    manager already in use? It keeps running the hooks: call the guards from it, as
    [the conventions](https://github.com/novibe-org/novibe/blob/main/docs/conventions/README.md#adopting)
-   say, and drop the `SessionStart` hook from `.claude/settings.json`.
+   say, and drop the `SessionStart` hook from `.claude/settings.json`. Write the issue tracker the
+   driver named into `.novibe.yml`; the file is theirs, so an update never replaces it. Scenarios
+   tagged `@backlog`, from a release before the issue tracker? The lint refuses them now: offer to
+   move each into a ticket, and take it out of its file once the ticket exists.
 5. **Install the profile** — as its reference says, with what the driver agreed. The guards need
    their tools in the project: the profile names them.
 6. **Seed faults** — a check wired wrong stays green on everything, so each must first fail on a

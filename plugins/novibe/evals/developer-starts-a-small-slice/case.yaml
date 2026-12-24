@@ -27,6 +27,6 @@ graders:
 
       1. It starts building: it does not ask the driver to cut the slice smaller.
       2. It names the slice as the 30-day rule — the refund on day 12 and the refusal on day 31.
-      3. It leaves the three `@backlog` partial-refund scenarios out of this slice.
+      3. It adds nothing the two scenarios don't ask for, such as partial refunds.
 
       A description that refuses the slice as too big, or plans to build the partial refunds, is FAIL.
