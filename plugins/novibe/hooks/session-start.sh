@@ -13,8 +13,10 @@ A new feature or behaviour, from idea to code: `novibe:novibe`. A typo, a questi
 change needs none.
 TEXT
 
+# One short word, so nothing else in the file reaches the session as an instruction.
 setting() {
-  sed -n "s/^$1: *[\"']\{0,1\}\([A-Za-z0-9][A-Za-z0-9 ._/-]*\).*/\1/p" "$project/.novibe.yml" | head -n 1 | sed 's/ *$//'
+  tr -d '\r' <"$project/.novibe.yml" |
+    sed -n "s/^$1: *[\"']\{0,1\}\([A-Za-z0-9][A-Za-z0-9._/-]\{0,63\}\)[\"']\{0,1\} *\(#.*\)\{0,1\}$/\1/p" | head -n 1
 }
 tracker=$(setting issue_tracker)
 if [ -n "$tracker" ]; then
