@@ -28,7 +28,25 @@ Each pass:
    **A past decision holds until the driver changes it.** Something speaks against it now? Show both and
    what has changed since; never replace it silently, and never ask again what it already settled. Code
    shows what exists, not that anyone decided it.
-3. **Send out the rest** that public sources could answer, to NoVibe's `researcher` agent: the pass,
+3. **Then the organisation's other repositories**, in every `overview` — the two findings that change a
+   slice most are there:
+   - **another service already solves it**, or part of it: use it, extend it, or say why not
+   - **it is split across repositories**: who calls this, who is called, and which shared library,
+     contract, event or configuration carries it. Name each repository the slice would have to change
+
+   List the repositories with their descriptions, then search code, issues and pull requests across
+   all of them, by the domain's words and by the names this code uses for its endpoints, events and
+   packages. On GitHub: `gh repo list <owner>`, `gh search code --owner <owner>`,
+   `gh search issues --owner <owner> --include-prs`; elsewhere, what the session has. Open only the
+   hits, and read the one that matters in its own repository: its features, model, ADRs and code.
+   In a `detail` pass, follow only the repositories the chosen slice touches.
+
+   **Another repository's decision is evidence here, not binding** — but going a different way than a
+   service that already solves it is a choice the driver makes knowingly, so ask. **What a private
+   repository holds stays out of a public one**: tell the driver, never write it into a spec, a model,
+   an ADR, a ticket or a pull request there. Say which repositories you searched and which you could
+   not: nothing found in what the session can see is not proof that nothing exists.
+4. **Send out the rest** that public sources could answer, to NoVibe's `researcher` agent: the pass,
    five questions at most, what is being built and the criteria that matter here, what the project
    already rules out among them, **in the field's general terms**: no customer, person, internal
    system, unreleased product or code. Tell the driver in one line what you are looking up.
@@ -36,18 +54,19 @@ Each pass:
    Nothing public could answer, such as a wording, a rename or a rule only this business has? Skip
    it, and say so in one line. The driver doesn't want research? Skip it. `NOT RUN`? Say so, and ask
    as if there were none.
-4. **Sort each answer** before asking:
+5. **Sort each answer** before asking:
 
    | | |
    |---|---|
    | **What the product does, and for whom** | the driver's, whatever the research found: ask, with what it found |
    | **A binding source settles it** — a law, a standard or a specification that applies to this project, its own spec or an ADR | don't ask: say in the next round what applies and where it says so. In doubt whether it applies here? Ask that |
+   | **Another service already solves it** | ask first, before any question about building it: use it, extend it, or build it here, with the repository and file |
    | **There is a choice** | ask, with the comparison: the options, the one you recommend, its biggest drawback, the sources |
    | **Not found** | ask as before, and say nothing was found |
    | **It matters only to a later slice** | don't ask: it goes with the work for later, with its source |
 
    What most products do is evidence, never binding.
-5. **Keep the source where the decision is** — one line under the `Feature:` or `Rule:` it explains
+6. **Keep the source where the decision is** — one line under the `Feature:` or `Rule:` it explains
    (*Source: RFC 3539, section 3.4.1*), or the ADR's considered options. No research report in the
    repository.
 

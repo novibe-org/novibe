@@ -21,7 +21,7 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
    recommendation; write each answer into the model before the next round.
 
    **Look before you ask**, by [research](../../references/research.md): an overview of the directions
-   before the first round, buying or reusing against building, then the detail of the one the driver
+   before the first round, what the organisation already runs, buying or reusing against building, then the detail of the one the driver
    chose: libraries, services, limits, licences. The model holds what the driver chose; an ADR, where
    one is warranted, holds the options compared.
 

@@ -50,7 +50,8 @@ It installs the guard rails and your language's checks, and proves each one.
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
 The requirements and the architecture step look before they ask, first for an overview, then for the
-detail of the slice you chose: the **`researcher`** agent finds the standards and laws that apply and
+detail of the slice you chose. They search the project's past decisions and code, then your
+organisation's other repositories for what already solves it or shares it; the **`researcher`** agent finds the standards and laws that apply and
 compares how others solved it, each claim with its source. What a binding source settles isn't asked; the rest is still your decision.
 
 | Agent | Reviews, before the PR goes ready |
