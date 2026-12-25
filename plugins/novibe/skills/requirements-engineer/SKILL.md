@@ -14,8 +14,9 @@ accidents. Another system's code tells how that system behaves today: a fact, ne
 requirement.
 
 **Plan wide, build small** — specify as much as the driver wants, but before the push the driver
-selects the slice to build next: one rule, three scenarios at most. Every other scenario carries
-`@backlog`.
+selects the slice to build next: one rule, three scenarios at most. Everything else is
+for later: a scenario tagged `@backlog`, or a ticket where the project names an
+[issue tracker](../../references/issue-tracker.md) in `.novibe.yml` — read that setting first.
 
 **Help find the thinnest vertical slice** — one case someone outside can see working end to end,
 never a layer built for later. Recommend the slice yourself, and say what you left out:
@@ -28,8 +29,8 @@ never a layer built for later. Recommend the slice yourself, and say what you le
 Splitting further, by [SPIDR](https://www.mountaingoatsoftware.com/blog/five-simple-but-powerful-ways-to-split-user-stories)
 — spike, path, interface, data, rules.
 
-**Park, don't gold-plate** — whatever the driver wants that the selected slice doesn't need goes
-in as its own `@backlog` scenario, or a ticket in the planning tool, never into the slice. Nothing
+**Park, don't gold-plate** — whatever the driver wants that the selected slice doesn't need is
+for later, each on its own, never in the slice. Nothing
 gets forgotten, and nothing rides along.
 
 **One scenario at a time** — never write a second scenario before the driver has agreed the
@@ -81,7 +82,8 @@ good it looks, and accepting it is the only way they will ever find out what you
    as one last round. When the driver agrees: commit as `spec: …` on
    the session's branch (or `feat/<slug>`), push, `gh pr create --draft`. It stays draft until the
    developer step proves the slice. No ticket yet? With the driver's planning tool connected,
-   offer to create it under its epic — or the epic itself; otherwise give them the id to plan.
+   offer to create it under its epic — or the epic itself; otherwise give them the id to plan. The
+   project names an issue tracker? In the same round, offer the tickets for what the slice left out.
 
 ## Rules for the spec
 

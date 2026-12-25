@@ -47,7 +47,7 @@ place() {
     mkdir -p "$(dirname "$1")"
     cp -p "$release/$1" "$1"
     echo "added $1"
-  elif cmp -s "$release/$1" "$1"; then
+  elif cmp -s "$release/$1" "$1" || [ "$1" = .novibe.yml ]; then
     echo "kept $1"
   elif [ -e "$previous/$1" ] && cmp -s "$previous/$1" "$1"; then
     cp -p "$release/$1" "$1"

@@ -14,7 +14,8 @@ steps in order, for one small slice:
    or changes who talks to whom: invoke `architect`. Otherwise say in one line why the model stays
    as it is, and go on.
 4. **Build** — only once the driver has selected a small slice, every other scenario tagged
-   `@backlog`: invoke `developer`, pointed at the spec, the model and the ADRs; never restate what
+   `@backlog` or, where the project names an [issue tracker](../../references/issue-tracker.md), a
+   ticket there: invoke `developer`, pointed at the spec, the model and the ADRs; never restate what
    they decide.
 5. **Retro** — once the PR is ready, ask the driver whether the slice was harder than it should
    have been. If so, invoke `retro` here, while the session is still in context; a smooth slice
