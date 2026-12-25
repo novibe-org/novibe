@@ -3,13 +3,23 @@
 **Look before you ask** — the driver answers what only they can answer, and chooses from what is
 known instead of from a blank page.
 
-1. **List the questions** the step would ask the driver, before asking any.
+**From the overview to the detail, like the questions** — never research a detail of something the
+driver has not chosen yet:
+
+| Pass | When | Finds out | Researchers |
+|---|---|---|---|
+| **`overview`** | before the first round | what applies here at all, how others cut and solve it, what would rule a direction out: enough to choose the slice, or the direction of the design | one |
+| **`detail`** | once the driver has chosen, before the round that needs it | the rules, limits and options of that choice, and nothing outside it | one per topic, two at most, in parallel |
+
+Each pass:
+
+1. **List the questions** of the next round, and only those.
 2. **Look in the project yourself** — the ticket and its links, `features/`, the model, the ADRs, the
    code and what it already depends on.
-3. **Send out the rest** that public sources could answer: start NoVibe's `researcher` agent, one per
-   topic, three at most, in parallel in one message. Give each its questions, what is being built and
-   the criteria that matter here, **in the field's general terms**: no customer, person, internal
-   system, unreleased product or code. Tell the driver in one line what you are looking up.
+3. **Send out the rest** that public sources could answer, to NoVibe's `researcher` agent: the pass,
+   five questions at most, what is being built and the criteria that matter here, **in the field's
+   general terms**: no customer, person, internal system, unreleased product or code. Tell the driver
+   in one line what you are looking up.
 
    Nothing public could answer, such as a wording, a rename or a rule only this business has? Skip
    it, and say so in one line. The driver doesn't want research? Skip it. `NOT RUN`? Say so, and ask
@@ -22,6 +32,7 @@ known instead of from a blank page.
    | **A binding source settles it** — a law, a standard or a specification that applies to this project, its own spec or an ADR | don't ask: say in the next round what applies and where it says so. In doubt whether it applies here? Ask that |
    | **There is a choice** | ask, with the comparison: the options, the one you recommend, its biggest drawback, the sources |
    | **Not found** | ask as before, and say nothing was found |
+   | **It matters only to a later slice** | don't ask: it goes with the work for later, with its source |
 
    What most products do is evidence, never binding.
 5. **Keep the source where the decision is** — one line under the `Feature:` or `Rule:` it explains

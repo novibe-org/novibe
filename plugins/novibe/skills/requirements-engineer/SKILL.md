@@ -47,10 +47,14 @@ good it looks, and accepting it is the only way they will ever find out what you
    questions the file raises next, each with your recommendation; write each answer into the file
    before the next round.
 
-   **Look before you ask** — before the first round, by [research](../../references/research.md): what the
-   project and public sources already answer, and how others solved it. Again only for a question that
-   comes up later and changes the slice. How another product behaves is evidence for the driver, never
-   a requirement.
+   **From the whole to the detail, one thin slice deep** — the first round, four questions at most,
+   settles only who it is for, what they get out of it, and which thin slice comes first. The next
+   rounds go into that slice alone: its example, then what else is true, then its values and limits.
+   A detail of any other slice is not asked: it is work for later.
+
+   **Look before you ask**, by [research](../../references/research.md): an overview before the first
+   round, the detail once the driver has chosen the slice. How another product behaves is evidence for
+   the driver, never a requirement.
 
    **Start each example from a case, not from a rule you have spotted.** Ask what happened, or
    what would: who did what, to what, and what did they see afterwards. Write that down with its
