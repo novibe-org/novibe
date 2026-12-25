@@ -50,9 +50,10 @@ It installs the guard rails and your language's checks, and proves each one.
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
 The requirements and the architecture step look before they ask, first for an overview, then for the
-detail of the slice you chose. They search the project's past decisions and code, then your
-organisation's other repositories for what already solves it or shares it; the **`researcher`** agent finds the standards and laws that apply and
-compares how others solved it, each claim with its source. What a binding source settles isn't asked; the rest is still your decision.
+detail of the slice you chose. The **`internal-researcher`** agent finds what
+is already decided, tried and built, in your organisation's repositories, tickets and wiki; the
+**`external-researcher`** agent finds the standards and laws that apply and compares how others solved
+it. What a binding source settles isn't asked; the rest is still your decision.
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|
@@ -71,8 +72,10 @@ and proposes `/novibe:scaffold` when the guard rails are missing or older than t
 
 The skills are plain `SKILL.md` instructions, and the reviewer agents plain agent files that
 read and report, never change. Its one hook prints that reminder and nothing else; the plugin
-ships no MCP server, and sends nothing anywhere of its own. The `researcher` agent searches the web with your session's own
-tools: it can't read your repository, and the step gives it questions in general terms. Tell the step to
+ships no MCP server, and sends nothing anywhere of its own. The two research agents
+use your session's own tools. `internal-researcher` reads what your session can reach, a connected wiki
+or planning tool included, and is told to change nothing. `external-researcher` searches the web: it
+can't read your repositories, and gets its questions in general terms. Tell the step to
 skip research if you don't want that. `scaffold` downloads the guard rails
 from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
 its marketplace installs it too; from the Directory, install it with
