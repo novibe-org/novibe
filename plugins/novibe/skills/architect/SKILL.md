@@ -20,9 +20,10 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
    from a scenario — a sequence a scenario pins needs none. Ask in rounds, each question with your
    recommendation; write each answer into the model before the next round.
 
-   **Look before you ask**, by [research](../../references/research.md): an overview of the directions
-   before the first round, what the organisation already runs, buying or reusing against building, then the detail of the one the driver
-   chose: libraries, services, limits, licences. The model holds what the driver chose; an ADR, where
+   **Look before you ask**, by [research](../../references/research.md) — read it first: the project's
+   setting and the size of the change decide whether anything is researched, and the driver answers
+   while it runs. An overview of the directions, what the organisation already runs, buying or reusing
+   against building; then the detail of the one the driver chose: libraries, services, limits, licences. The model holds what the driver chose; an ADR, where
    one is warranted, holds the options compared.
 
    **Ask with `AskUserQuestion`** — up to four questions a call, so a bigger round takes several
