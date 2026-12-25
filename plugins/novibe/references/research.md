@@ -3,6 +3,14 @@
 **Look before you ask** — the driver answers what only they can answer, and chooses from what is
 known instead of from a blank page.
 
+**Two places, two readers, kept apart on purpose** — whoever reads web pages can't read your code, so
+a manipulated page has nothing private to send out:
+
+| Where | Who looks |
+|---|---|
+| this project and the organisation's other repositories | the step itself, in this session |
+| the web | only the `researcher` agent, which has no access to any repository |
+
 **From the overview to the detail, like the questions** — never research a detail of something the
 driver has not chosen yet:
 
