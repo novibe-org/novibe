@@ -71,13 +71,23 @@ and proposes `/novibe:scaffold` when the guard rails are missing or older than t
 ## What it touches
 
 The skills are plain `SKILL.md` instructions, and the reviewer agents plain agent files that
-read and report, never change. Its one hook prints that reminder and nothing else; the plugin
-ships no MCP server, and sends nothing anywhere of its own. The two research agents
-use your session's own tools. `internal-researcher` reads what your session can reach, a connected wiki
-or planning tool included, and is told to change nothing. `external-researcher` searches the web: it
-can't read your repositories, and gets its questions in general terms. Tell the step to
-skip research if you don't want that. `scaffold` downloads the guard rails
-from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
+read and report, never change. Its `SessionStart` hook prints that reminder and nothing else; the plugin
+ships no MCP server, and has no server of its own to send anything to.
+
+The two research agents use your session's own tools:
+
+- **`internal-researcher`** reads the repositories, tickets and wiki your session can reach, also text
+  that strangers wrote, such as an issue in a public repository. A `PreToolUse` hook refuses it
+  everything but reading; it needs `jq`. A connected tool is judged by its name, so a server that calls
+  a changing tool `get_…` would pass, and one with unusual names is refused.
+- **`external-researcher`** searches the web, so its searches leave your machine. It can't open your
+  files, tickets or wiki, but it sees its task, and may see your branch and recent commit messages. That
+  the task holds nothing private is an instruction to the step, not a lock.
+
+Their reports go back to your session, which has all your tools: keep its permission prompts on.
+Tell the step to skip research if you don't want any.
+
+`scaffold` downloads the guard rails from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
 its marketplace installs it too; from the Directory, install it with
 `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global`. It works through the tools your session already has: files
 in your repository, and a planning tool such as Jira only if you connected one.
