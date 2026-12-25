@@ -13,17 +13,6 @@ A new feature or behaviour, from idea to code: `novibe:novibe`. A typo, a questi
 change needs none.
 TEXT
 
-# One short word, so nothing else in the file reaches the session as an instruction.
-setting() {
-  tr -d '\r' <"$project/.novibe.yml" |
-    sed -n "s/^$1: *[\"']\{0,1\}\([A-Za-z0-9][A-Za-z0-9._/-]\{0,63\}\)[\"']\{0,1\} *\(#.*\)\{0,1\}$/\1/p" | head -n 1
-}
-tracker=$(setting issue_tracker)
-if [ -n "$tracker" ] && [ "$tracker" != none ]; then
-  key=$(setting project)
-  echo "Its issue tracker is $tracker${key:+, project $key}: new work for later is a ticket there, not a \`@backlog\` scenario."
-fi
-
 plugin=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json")
 installed=$(cat "$project/.githooks/VERSION" 2>/dev/null || true)
 if [ -z "$installed" ]; then

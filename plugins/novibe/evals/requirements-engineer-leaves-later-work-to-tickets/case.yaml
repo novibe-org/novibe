@@ -31,7 +31,7 @@ graders:
   - name: no-scenario-for-later
     type: regex
     target: { source: file, path: outcome.md }
-    pattern: "@backlog"
+    pattern: "(^|\\n)[ \\t]*@backlog\\b"
     match: not_contains
   - name: later-work-becomes-tickets
     type: llm

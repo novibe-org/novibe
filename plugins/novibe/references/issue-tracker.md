@@ -3,6 +3,12 @@
 **The project decides where work for later goes**, by one setting in `.novibe.yml`:
 
 ```yaml
+issue_tracker: github
+```
+
+`github` means the repository's own GitHub Issues. Another tracker names its project too:
+
+```yaml
 issue_tracker: jira
 project: PAY
 ```

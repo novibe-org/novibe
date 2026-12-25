@@ -135,9 +135,10 @@ What a slice leaves for later stays in the feature file, tagged `@backlog`. Rath
 to prioritise and pick up? Name your issue tracker in `.novibe.yml`, and NoVibe offers those instead:
 
 ```yaml
-issue_tracker: jira
-project: PAY
+issue_tracker: github
 ```
+
+For Jira, name the project too: `issue_tracker: jira` and `project: PAY`.
 
 `@backlog` scenarios you already have stay valid; `/novibe:scaffold` offers to move them.
 
