@@ -78,6 +78,12 @@ the tests proved and the plan; [agentbox](https://github.com/novibe-org/agentbox
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
+For a change that brings something new, the requirements and the architecture step can research before
+they ask you to choose: the **`internal-researcher`** agent finds what is already decided, tried and
+built, in your organisation's repositories, tickets and wiki; the **`external-researcher`** agent finds
+the standards and laws that apply and compares how others solved it. They run while you answer the first
+questions, and only when you say yes, unless `.novibe.yml` says [otherwise](docs/conventions/research.md).
+
 The `developer` step starts the reviewer agents a slice calls for, in parallel, on your Claude
 subscription, and fixes what they find before the PR goes ready.
 
@@ -185,7 +191,7 @@ each one. Or adopt them by hand, copying from where each file already lives, at 
 
 | Copy | For |
 |---|---|
-| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough; `issue_tracker` turns work for later into tickets |
+| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough; `issue_tracker` turns work for later into tickets, `research` says when to research |
 | [`.githooks/`](.githooks/) | the entry hooks, and the guards in `pre-push.d/` and `pre-commit.d/` |
 | [`.gherkin-lintrc`](.gherkin-lintrc) | the feature-file lint |
 | [`.madrlintrc.json`](.madrlintrc.json) | the ADR lint |

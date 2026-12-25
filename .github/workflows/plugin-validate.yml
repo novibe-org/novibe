@@ -14,6 +14,7 @@ jobs:
       - run: npm i -g @anthropic-ai/claude-code@2.1.296
       - run: claude plugin validate --strict .
       - run: claude plugin validate --strict plugins/novibe
+      - run: bash test/internal-researcher-guard.t.sh
       - name: The hooks carry the plugin's version
         run: |
           hooks=$(cat .githooks/VERSION)

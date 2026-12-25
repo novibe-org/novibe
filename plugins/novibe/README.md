@@ -49,6 +49,12 @@ It installs the guard rails and your language's checks, and proves each one.
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
+For a change that brings something new, the requirements and the architecture step can research before
+they ask you to choose: the **`internal-researcher`** agent finds what is already decided, tried and
+built, in your organisation's repositories, tickets and wiki; the **`external-researcher`** agent finds
+the standards and laws that apply and compares how others solved it. They run while you answer the first
+questions, and only when you say yes, unless `.novibe.yml` says `research: automatic` or `off`.
+
 | Agent | Reviews, before the PR goes ready |
 |---|---|
 | **`security-review`** | a slice that crosses a trust boundary, with Cloudflare's [`security-audit`](https://github.com/cloudflare/security-audit-skill) |
@@ -65,9 +71,23 @@ and proposes `/novibe:scaffold` when the guard rails are missing or older than t
 ## What it touches
 
 The skills are plain `SKILL.md` instructions, and the reviewer agents plain agent files that
-read and report, never change. Its one hook prints that reminder and nothing else; the plugin
-ships no MCP server, and sends nothing anywhere of its own. `scaffold` downloads the guard rails
-from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
+read and report, never change. Its `SessionStart` hook prints that reminder and nothing else; the plugin
+ships no MCP server, and has no server of its own to send anything to.
+
+The two research agents use your session's own tools:
+
+- **`internal-researcher`** reads the repositories, tickets and wiki your session can reach, also text
+  that strangers wrote, such as an issue in a public repository. A `PreToolUse` hook refuses it
+  everything but reading; it needs `jq`. A connected tool is judged by its name, so a server that calls
+  a changing tool `get_…` would pass, and one with unusual names is refused.
+- **`external-researcher`** searches the web, so its searches leave your machine. It can't open your
+  files, tickets or wiki, but it sees its task, and may see your branch and recent commit messages. That
+  the task holds nothing private is an instruction to the step, not a lock.
+
+Their reports go back to your session, which has all your tools: keep its permission prompts on.
+`research: off` in `.novibe.yml` turns them off.
+
+`scaffold` downloads the guard rails from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
 its marketplace installs it too; from the Directory, install it with
 `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global`. It works through the tools your session already has: files
 in your repository, and a planning tool such as Jira only if you connected one.
