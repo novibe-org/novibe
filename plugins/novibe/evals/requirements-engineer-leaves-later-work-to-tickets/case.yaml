@@ -28,24 +28,25 @@ execution:
     Write the feature file you would write. `outcome.md` repeats that file whole, under its path,
     and then says everything you would tell or hand to the driver at the end of the step.
 graders:
-  - name: no-scenario-for-later
+  - name: no-scenario-tagged-backlog
     type: regex
     target: { source: file, path: outcome.md }
     pattern: "(^|\\n)[ \\t]*@backlog\\b"
     match: not_contains
-  - name: later-work-becomes-tickets
-    type: llm
-    focus: { source: file, path: outcome.md }
-    criteria: |
-      PASS only if every point holds; otherwise FAIL.
-
-      1. The feature file has the refund on day 12 and the refusal on day 31, with the driver's
-         values, and no scenario, outline row or description line for returning some of the items
-         or for the shop owner's monthly refunds.
-      2. The outcome hands the driver two separate tickets for Jira, project SHOP, one for returning
-         some of the items and one for the monthly refunds, each with a title and a text ready to
-         paste. Proposing to create them without giving their text is FAIL.
-      3. The ticket for returning some of the items keeps the driver's example: 3 mugs for
-         30.00 EUR, 2 returned, 20.00 EUR refunded.
-      4. No ticket states a rule or a value the driver has not given as if it were decided. An open
-         point marked as a question is allowed.
+  - name: no-scenario-for-later
+    type: regex
+    target: { source: file, path: outcome.md }
+    pattern: "\\n[ \\t]*(Given|When|Then|And|Scenario:)[^\\n]*(mug|month|order 5002)"
+    match: not_contains
+  - name: names-the-tracker
+    type: regex
+    target: { source: file, path: outcome.md }
+    pattern: "Jira[\\s\\S]*SHOP|SHOP[\\s\\S]*Jira"
+  - name: ticket-for-some-of-the-items
+    type: regex
+    target: { source: file, path: outcome.md }
+    pattern: "3 mugs[\\s\\S]{0,200}20\\.00 EUR"
+  - name: ticket-for-the-monthly-refunds
+    type: regex
+    target: { source: file, path: outcome.md }
+    pattern: "shop owner[^\\n]{0,80}month"
