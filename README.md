@@ -138,9 +138,15 @@ to prioritise and pick up? Name your issue tracker in `.novibe.yml`, and NoVibe 
 issue_tracker: github
 ```
 
-For Jira, name the project too: `issue_tracker: jira` and `project: PAY`.
+or
 
-`@backlog` scenarios you already have stay valid; `/novibe:scaffold` offers to move them.
+```yaml
+issue_tracker: jira
+project: PAY
+```
+
+[Issue tracker](docs/conventions/issue-tracker.md) says how to connect each. `@backlog` scenarios you
+already have stay valid; `/novibe:scaffold` offers to move them.
 
 ## 📚 Examples
 
