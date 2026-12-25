@@ -22,7 +22,7 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
 
    **Look before you ask**, by [research](../../references/research.md) — read it first: the project's
    setting and the size of the change decide whether anything is researched, and the driver answers
-   while it runs. An overview of the directions, what the organisation already runs, buying or reusing
+   while it runs. Findings from an overview the requirements step already started? Use those. An overview of the directions, what the organisation already runs, buying or reusing
    against building; then the detail of the one the driver chose: libraries, services, limits, licences. The model holds what the driver chose; an ADR, where
    one is warranted, holds the options compared.
 

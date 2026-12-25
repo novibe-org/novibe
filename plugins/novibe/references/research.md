@@ -40,13 +40,18 @@ driver has not chosen yet:
 
 | Pass | Starts | Finds out | External researchers |
 |---|---|---|---|
-| **`overview`** | with the first round | what is already decided and built, what applies here at all, how others cut and solve it, what would rule a direction out: enough to choose the slice, or the direction of the design | one |
+| **`overview`** | with the first round | what is already decided and built, what applies here at all, how others cut and solve it, what would rule a direction out: enough to choose the slice, or the direction of the design | one per topic, two at most: what binds (law, standards), and how others solve it |
 | **`detail`** | once the driver has chosen, and only for what the overview left open | the rules, limits and options of that choice, and nothing outside it | one per topic, two at most |
 
 **The driver never waits for what they could answer meanwhile.** Start the agents in the background, all
 in one message, and in the same turn ask the questions no finding could change: who it is for, what they
 get out of it, a real case, how it is done today. The findings go into the next round, with the choices
 that depend on them. Nothing left to ask and still no findings? Say in one line what is still running.
+
+**The architecture's overview starts early** — the driver has chosen the slice, and it will likely need a
+new library, service or integration? Start that overview then, in the background, while the examples are
+agreed. Its findings wait for the architecture step: no question about how it is built comes up in the
+requirements. The slice changed since? Keep only what still fits.
 
 **This session opens no web page itself**, not with a command either: it holds what is private and has
 every tool. Whatever needs the web goes to `external-researcher`.
@@ -58,7 +63,7 @@ every tool. Whatever needs the web goes to `external-researcher`.
 2. **Start the agents together**:
    - `internal-researcher` with the pass, the questions, the project and what you have read. Leave the
      tickets, pull requests, other repositories and wiki to it, never the same search twice.
-   - `external-researcher`, where public sources could answer, with the pass, five questions at most, what
+   - `external-researcher`, where public sources could answer, one per topic, with the pass, five questions at most, what
      is being built and the criteria that matter here, **in the field's general terms**: no customer,
      person, internal system, unreleased product or code. Write its task before you read any internal
      finding; a second one later carries nothing from a private source.
