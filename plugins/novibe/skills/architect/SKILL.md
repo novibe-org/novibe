@@ -20,6 +20,10 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
    from a scenario — a sequence a scenario pins needs none. Ask in rounds, each question with your
    recommendation; write each answer into the model before the next round.
 
+   **Look before you ask** — before the first round, by [research](../../references/research.md): the
+   libraries, services and patterns that already solve it, against building it, with their licences.
+   The model holds what the driver chose; an ADR, where one is warranted, holds the options compared.
+
    **Ask with `AskUserQuestion`** — up to four questions a call, so a bigger round takes several
    calls in a row; your recommendation is the first option, marked *(Recommended)*. A question
    with nothing to choose between goes in plain text. No such tool in this session? Number the

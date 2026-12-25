@@ -26,7 +26,8 @@ propose that the driver run `/novibe:scaffold`: without the guard rails nothing 
 its steps.
 
 **One slice, one session** — every step runs here, never in a subagent: requirements and
-architecture are interviews, and the build needs what the driver decided along the way. To work
+architecture are interviews, and the build needs what the driver decided along the way. Only what a
+step hands out itself, its research and its reviews, goes to an agent and comes back to it. To work
 slices in parallel, give each its own session — an [agentbox](https://github.com/novibe-org/agentbox)
 session, or a git worktree each. Move on only when the driver agrees the step is done.
 

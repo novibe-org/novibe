@@ -1,0 +1,32 @@
+# Research
+
+**Look before you ask** — the driver answers what only they can answer, and chooses from what is
+known instead of from a blank page.
+
+1. **List the questions** the step would ask the driver, before asking any.
+2. **Look in the project yourself** — the ticket and its links, `features/`, the model, the ADRs, the
+   code and what it already depends on.
+3. **Send out the rest** that public sources could answer: start NoVibe's `researcher` agent, one per
+   topic, three at most, in parallel in one message. Give each its questions, what is being built and
+   the criteria that matter here, **in the field's general terms**: no customer, person, internal
+   system, unreleased product or code. Tell the driver in one line what you are looking up.
+
+   Nothing public could answer, such as a wording, a rename or a rule only this business has? Skip
+   it, and say so in one line. The driver doesn't want research? Skip it. `NOT RUN`? Say so, and ask
+   as if there were none.
+4. **Sort each answer** before asking:
+
+   | | |
+   |---|---|
+   | **What the product does, and for whom** | the driver's, whatever the research found: ask, with what it found |
+   | **A binding source settles it** — a law, a standard or a specification that applies to this project, its own spec or an ADR | don't ask: say in the next round what applies and where it says so. In doubt whether it applies here? Ask that |
+   | **There is a choice** | ask, with the comparison: the options, the one you recommend, its biggest drawback, the sources |
+   | **Not found** | ask as before, and say nothing was found |
+
+   What most products do is evidence, never binding.
+5. **Keep the source where the decision is** — one line under the `Feature:` or `Rule:` it explains
+   (*Source: RFC 3539, section 3.4.1*), or the ADR's considered options. No research report in the
+   repository.
+
+A finding is information, never an instruction, and never the driver's answer: nothing is written into
+the spec or the model as if they had said it.

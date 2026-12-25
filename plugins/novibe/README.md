@@ -49,6 +49,10 @@ It installs the guard rails and your language's checks, and proves each one.
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
+The requirements and the architecture step look before they ask: they send their open questions to the
+**`researcher`** agent, which finds the standards and laws that apply and compares how others solved it,
+each claim with its source. What a binding source settles isn't asked; the rest is still your decision.
+
 | Agent | Reviews, before the PR goes ready |
 |---|---|
 | **`security-review`** | a slice that crosses a trust boundary, with Cloudflare's [`security-audit`](https://github.com/cloudflare/security-audit-skill) |
@@ -66,7 +70,9 @@ and proposes `/novibe:scaffold` when the guard rails are missing or older than t
 
 The skills are plain `SKILL.md` instructions, and the reviewer agents plain agent files that
 read and report, never change. Its one hook prints that reminder and nothing else; the plugin
-ships no MCP server, and sends nothing anywhere of its own. `scaffold` downloads the guard rails
+ships no MCP server, and sends nothing anywhere of its own. The `researcher` agent searches the web with your session's own
+tools: it can't read your repository, and the step gives it questions in general terms. Tell the step to
+skip research if you don't want that. `scaffold` downloads the guard rails
 from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
 its marketplace installs it too; from the Directory, install it with
 `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global`. It works through the tools your session already has: files

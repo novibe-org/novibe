@@ -78,6 +78,10 @@ the tests proved and the plan; [agentbox](https://github.com/novibe-org/agentbox
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
+The requirements and the architecture step look before they ask: they send their open questions to the
+**`researcher`** agent, which finds the standards and laws that apply and compares how others solved it,
+each claim with its source. What a binding source settles isn't asked; the rest is still your decision.
+
 The `developer` step starts the reviewer agents a slice calls for, in parallel, on your Claude
 subscription, and fixes what they find before the PR goes ready.
 

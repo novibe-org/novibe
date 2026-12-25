@@ -47,6 +47,11 @@ good it looks, and accepting it is the only way they will ever find out what you
    questions the file raises next, each with your recommendation; write each answer into the file
    before the next round.
 
+   **Look before you ask** — before the first round, by [research](../../references/research.md): what the
+   project and public sources already answer, and how others solved it. Again only for a question that
+   comes up later and changes the slice. How another product behaves is evidence for the driver, never
+   a requirement.
+
    **Start each example from a case, not from a rule you have spotted.** Ask what happened, or
    what would: who did what, to what, and what did they see afterwards. Write that down with its
    values, and only then find the wording that generalises it. A rule noticed while reading code
