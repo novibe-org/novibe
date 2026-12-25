@@ -14,12 +14,24 @@ driver has not chosen yet:
 Each pass:
 
 1. **List the questions** of the next round, and only those.
-2. **Look in the project yourself** — the ticket and its links, `features/`, the model, the ADRs, the
-   code and what it already depends on.
+2. **Look in the project first** — most answers are already there:
+   - **what was decided**: `features/`, the ADRs with the options they ruled out, the ticket and its
+     links
+   - **what was tried or turned down**: closed tickets and pull requests on the same subject, and why
+     they were closed
+   - **what exists**: the model, the code, what it already depends on, and whatever already does part of
+     this
+
+   Too much to read here? Hand the search to an agent that only reads the repository and has no web
+   access, and take back the answers with their files.
+
+   **A past decision holds until the driver changes it.** Something speaks against it now? Show both and
+   what has changed since; never replace it silently, and never ask again what it already settled. Code
+   shows what exists, not that anyone decided it.
 3. **Send out the rest** that public sources could answer, to NoVibe's `researcher` agent: the pass,
-   five questions at most, what is being built and the criteria that matter here, **in the field's
-   general terms**: no customer, person, internal system, unreleased product or code. Tell the driver
-   in one line what you are looking up.
+   five questions at most, what is being built and the criteria that matter here, what the project
+   already rules out among them, **in the field's general terms**: no customer, person, internal
+   system, unreleased product or code. Tell the driver in one line what you are looking up.
 
    Nothing public could answer, such as a wording, a rename or a rule only this business has? Skip
    it, and say so in one line. The driver doesn't want research? Skip it. `NOT RUN`? Say so, and ask
