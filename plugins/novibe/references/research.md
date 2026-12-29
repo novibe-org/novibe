@@ -8,7 +8,7 @@ takes seconds. The two research agents take minutes, so they run only when both 
 
 | `research` | The agents start |
 |---|---|
-| not set, or `manual` | when the driver says yes: a slice that is worth it gets one question in the first round, with what you would look up and that it runs while they answer |
+| not set, or `manual` | when the driver says yes: a slice that is worth it gets one question, alone and before any other, with what you would look up and that it takes a minute or two |
 | `automatic` | by themselves, for a slice that is worth it |
 | `off` | never, and nothing is offered |
 
@@ -40,13 +40,12 @@ driver has not chosen yet:
 
 | Pass | Starts | Finds out | External researchers |
 |---|---|---|---|
-| **`overview`** | with the first round | what is already decided and built, what applies here at all, how others cut and solve it, what would rule a direction out: enough to choose the slice, or the direction of the design | one per topic, two at most: what binds (law, standards), and how others solve it |
+| **`overview`** | before the first round | what is already decided and built, what applies here at all, how others cut and solve it, what would rule a direction out: enough to choose the slice, or the direction of the design | one per topic, two at most: what binds (law, standards), and how others solve it |
 | **`detail`** | once the driver has chosen, and only for what the overview left open | the rules, limits and options of that choice, and nothing outside it | one per topic, two at most |
 
-**The driver never waits for what they could answer meanwhile.** Start the agents in the background, all
-in one message, and in the same turn ask the questions no finding could change: who it is for, what they
-get out of it, a real case, how it is done today. The findings go into the next round, with the choices
-that depend on them. Nothing left to ask and still no findings? Say in one line what is still running.
+**Research first, then ask** — start the agents all in one message, so they run at the same time, and ask
+nothing until they are back: a question asked too early is one the findings would have changed. The first
+round then opens with what was found, in a few lines, and its questions build on it.
 
 **The architecture's overview starts early** — the driver has chosen the slice, and it will likely need a
 new library, service or integration? Start that overview then, in the background, while the examples are
@@ -63,9 +62,9 @@ every tool. Whatever needs the web goes to `external-researcher`.
 2. **Start the agents together**:
    - `internal-researcher` with the pass, the questions, the project and what you have read. Leave the
      tickets, pull requests, other repositories and wiki to it, never the same search twice.
-   - `external-researcher`, where public sources could answer, one per topic, with the pass, five questions at most, what
-     is being built and the criteria that matter here, **in the field's general terms**: no customer,
-     person, internal system, unreleased product or code. Write its task before you read any internal
+   - `external-researcher`, where public sources could answer, one per topic, with the pass, five
+     questions at most, what is being built and the criteria that matter here, **in the field's general
+     terms**: no customer, person, internal system, unreleased product or code. Write its task before you read any internal
      finding; a second one later carries nothing from a private source.
 
    No such agent in this session, or `NOT RUN`? Say so, and ask as if there were none.

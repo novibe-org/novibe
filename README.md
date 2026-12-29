@@ -81,8 +81,8 @@ the tests proved and the plan; [agentbox](https://github.com/novibe-org/agentbox
 For a change that brings something new, the requirements and the architecture step can research before
 they ask you to choose: the **`internal-researcher`** agent finds what is already decided, tried and
 built, in your organisation's repositories, tickets and wiki; the **`external-researcher`** agent finds
-the standards and laws that apply and compares how others solved it. They run while you answer the first
-questions, and only when you say yes, unless `.novibe.yml` says [otherwise](docs/conventions/research.md).
+the standards and laws that apply and compares how others solved it. They run before
+the first questions, and only when you say yes, unless `.novibe.yml` says [otherwise](docs/conventions/research.md).
 
 The `developer` step starts the reviewer agents a slice calls for, in parallel, on your Claude
 subscription, and fixes what they find before the PR goes ready.

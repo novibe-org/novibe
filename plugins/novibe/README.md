@@ -52,8 +52,8 @@ It installs the guard rails and your language's checks, and proves each one.
 For a change that brings something new, the requirements and the architecture step can research before
 they ask you to choose: the **`internal-researcher`** agent finds what is already decided, tried and
 built, in your organisation's repositories, tickets and wiki; the **`external-researcher`** agent finds
-the standards and laws that apply and compares how others solved it. They run while you answer the first
-questions, and only when you say yes, unless `.novibe.yml` says `research: automatic` or `off`.
+the standards and laws that apply and compares how others solved it. They run before
+the first questions, and only when you say yes, unless `.novibe.yml` says `research: automatic` or `off`.
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|
