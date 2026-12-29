@@ -8,8 +8,8 @@ takes seconds. The two research agents take minutes, so they run only when both 
 
 | `research` | The agents start |
 |---|---|
-| not set, or `automatic` | by themselves, for a change that is worth it |
-| `manual` | when the driver says yes: a change that is worth it gets one question, alone and before any other, with what you would look up and that it takes a minute or two |
+| not set, or `manual` | when the driver says yes: a change that is worth it gets one question, alone and before any other, with what you would look up and that it takes a minute or two |
+| `automatic` | by themselves, for a change that is worth it |
 | `off` | never, and nothing is offered |
 
 The driver asks for research, or against it? That wins. Never set or change the setting unasked.

@@ -49,12 +49,12 @@ It installs the guard rails and your language's checks, and proves each one.
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
-For a change that brings something new, the requirements and the architecture step research before they
-ask: the **`internal-researcher`** agent finds what is already decided, tried and
+For a change that brings something new, the requirements and the architecture step can research before
+they ask: the **`internal-researcher`** agent finds what is already decided, tried and
 built, in your organisation's repositories, tickets and wiki; the **`external-researcher`** agent finds
 the standards and laws that apply and compares how others solved it. What that
 settles is decided and listed in the draft pull request with its source; you are asked only the rest.
-`research: manual` or `off` in `.novibe.yml` makes it wait for your yes, or turns it off.
+It runs when you say yes; `research: automatic` or `off` in `.novibe.yml` starts it unasked, or turns it off.
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|

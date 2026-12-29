@@ -78,12 +78,12 @@ the tests proved and the plan; [agentbox](https://github.com/novibe-org/agentbox
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
-For a change that brings something new, the requirements and the architecture step research before they
-ask: the **`internal-researcher`** agent finds what is already decided, tried and
+For a change that brings something new, the requirements and the architecture step can research before
+they ask: the **`internal-researcher`** agent finds what is already decided, tried and
 built, in your organisation's repositories, tickets and wiki; the **`external-researcher`** agent finds
 the standards and laws that apply and compares how others solved it. What that
 settles is decided and listed in the draft pull request with its source; you are asked only the rest.
-[One setting](docs/conventions/research.md) makes it wait for your yes, or turns it off.
+It runs when you say yes; [one setting](docs/conventions/research.md) starts it unasked, or turns it off.
 
 The `developer` step starts the reviewer agents a slice calls for, in parallel, on your Claude
 subscription, and fixes what they find before the PR goes ready.
