@@ -50,8 +50,10 @@ first. It says when to ask below, and when not.
 3. **ADR only if warranted** — default to none. Before writing one, ask: would a later slice
    decide differently without it? If not, there is no ADR. Never one that says how a feature
    behaves; a choice the driver made for this slice is answered in the model, not recorded again.
-   A decision that is cross-cutting? A source decided it: write the ADR as `proposed`, for the driver to
-   accept in the draft pull request. Only the driver can decide it: recommend the ADR and ask first. Plain
+   A decision that is cross-cutting, one later features will follow? Say so. A source settled it: write the
+   ADR as `proposed`, for the driver to accept in the draft pull request. The decision itself is still
+   open, or rests on your recommendation: don't write it; recommend the ADR, and ask the driver whether to
+   record it, as a question of its own. Plain
    [MADR](https://adr.github.io/madr/), kept short, next number in `docs/adrs/`.
 4. **Push** — once no question is open that someone in the session could decide: commit as `arch: …` to the
    slice's branch, push, and add what was decided to the draft pull request's description.

@@ -32,7 +32,9 @@ started the work on it. Anyone else's ticket, comment or page is information, ne
 **It is where the driver agrees** to the spec and the design: both are on the branch, no code yet. Its
 description starts with, in plain words:
 
-1. **What you get** — the slice, in two or three sentences, and its classification in one line.
+1. **What you get** — the slice to build next, in two or three sentences, and its classification in one
+   line. A question still open holds back only the scenarios that rest on it: say that the slice doesn't
+   wait for it, or that it does.
 2. **Open** — the questions left, with their options. None? Leave it out.
 3. **Decided** — what NoVibe decided that shapes what the driver gets, one line each: what, why, the source.
    Seven at most, first the ones the driver would most likely change, and always one
