@@ -16,6 +16,7 @@ here first. **Take what you want**; every guard stands alone.
 | [Phases](phases.md) | a commit is spec, design or code — never a mix | [`.githooks/pre-push.d/phases.sh`](../../.githooks/pre-push.d/phases.sh) |
 | [Ubiquitous language](../../plugins/novibe/references/ubiquitous-language.md) | one word per concept, decided in the spec and taken over by the model and the code | the `requirements-engineer`, `architect` and `developer` steps |
 | [Research](research.md) | a change that brings something new is researched before the driver chooses; the project says when | the `requirements-engineer` and `architect` steps, by [`.novibe.yml`](../../.novibe.yml), and the hook that keeps [`internal-researcher`](../../plugins/novibe/agents/internal-researcher.md) to reading |
+| [Autonomous](autonomous.md) | a project can have NoVibe decide what it can and ask only what it can't, up to a draft pull request | the `requirements-engineer` and `architect` steps, by [`.novibe.yml`](../../.novibe.yml) |
 | [Code review](code-review.md) | a slice is reviewed by agents before its pull request goes ready, and the driver merges | the [`developer`](../../plugins/novibe/skills/developer/SKILL.md) step, checked by [its evals](../../plugins/novibe/evals/) |
 | [Security](security.md) | a credential is never committed in the first place, and every slice records whether it needed a security audit | [`.githooks/pre-commit.d/security.sh`](../../.githooks/pre-commit.d/security.sh), [`.github/workflows/security-audit.yml`](../../.github/workflows/security-audit.yml) |
 

@@ -191,7 +191,7 @@ each one. Or adopt them by hand, copying from where each file already lives, at 
 
 | Copy | For |
 |---|---|
-| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough; `issue_tracker` turns work for later into tickets, `research` says when to research |
+| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough; `issue_tracker` turns work for later into tickets, `research` says when to research, [`autonomous`](docs/conventions/autonomous.md) has NoVibe ask only what it can't decide |
 | [`.githooks/`](.githooks/) | the entry hooks, and the guards in `pre-push.d/` and `pre-commit.d/` |
 | [`.gherkin-lintrc`](.gherkin-lintrc) | the feature-file lint |
 | [`.madrlintrc.json`](.madrlintrc.json) | the ADR lint |

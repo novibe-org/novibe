@@ -5,9 +5,9 @@ description: "Drive a change the NoVibe way: a Gherkin spec, then a C4 design, t
 
 # NoVibe
 
-**Read `.novibe.yml` first** — `autonomous: true`, or the driver asks for it? Then
-[autonomous](../../references/autonomous.md) replaces the interview below: decide what you can, ask only what you
-can't.
+**Read `.novibe.yml` first** — `autonomous: true`, or the driver asks for the autonomous mode by name?
+Then [autonomous](../../references/autonomous.md) replaces the interview below: decide what you can, ask
+only what you can't.
 
 **The driver decides; the machine builds what they decided.** Any change beyond a typo runs these
 steps in order, for one small slice:

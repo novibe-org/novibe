@@ -3,3 +3,5 @@
 # issue_tracker: github
 # Research is offered for a change that brings something new; automatic starts it unasked, off never does:
 # research: automatic
+# NoVibe asks round by round; autonomous has it decide what it can, and ask only what it can't:
+# autonomous: true
