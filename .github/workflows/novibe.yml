@@ -9,4 +9,4 @@ permissions:
 
 jobs:
   issue:
-    uses: novibe-org/agentbox/.github/workflows/issue.yml@v0.10.0
+    uses: novibe-org/agentbox/.github/workflows/issue.yml@0a13ade99bdb1ea9ffabb9712a33bd80527e8aff
