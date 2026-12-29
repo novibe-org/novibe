@@ -8,6 +8,10 @@ description: "Turn a rough idea into a Gherkin spec by interviewing the driver, 
 **In:** a rough idea.
 **Out:** a **Gherkin** spec at `features/<domain>/<feature>.feature`.
 
+**Read `.novibe.yml` first** — `autonomous: true`, or the driver asks for it? Then
+[autonomous](../../references/autonomous.md) replaces the interview below: decide what you can, ask only what you
+can't.
+
 **Requirements come from the driver — elicit them, don't invent them, and don't read them out of
 the code.** Existing code shows what exists, not what should: a spec copied from it keeps its
 accidents. Another system's code tells how that system behaves today: a fact, never a

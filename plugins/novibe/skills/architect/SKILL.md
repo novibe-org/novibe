@@ -9,6 +9,10 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
 **Out:** the slice placed in the **LikeC4 model** at `docs/architecture/` — plus one terse ADR in
 `docs/adrs/`, only when a crucial cross-cutting decision was made.
 
+**Read `.novibe.yml` first** — `autonomous: true`, or the driver asks for it? Then
+[autonomous](../../references/autonomous.md) replaces the interview below: decide what you can, ask only what you
+can't.
+
 **Write only the model** — no code, no diagram files.
 
 1. **Read the model** — none yet? This slice starts it, in the layout below, with just enough to
