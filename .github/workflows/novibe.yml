@@ -1,0 +1,12 @@
+name: novibe
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  id-token: write
+
+jobs:
+  issue:
+    uses: novibe-org/agentbox/.github/workflows/issue.yml@v0.10.0
