@@ -9,9 +9,8 @@ description: "Place one slice in the C4 model (LikeC4) by interviewing the drive
 **Out:** the slice placed in the **LikeC4 model** at `docs/architecture/` — plus one terse ADR in
 `docs/adrs/`, only when a crucial cross-cutting decision was made.
 
-**Read `.novibe.yml` first** — `autonomous: true`, or the driver asks for the autonomous mode by name?
-Then [autonomous](../../references/autonomous.md) replaces the interview below: decide what you can, ask
-only what you can't.
+**Decide what a source decides, ask what none does** — by [decisions](../../references/decisions.md), read
+first. It says when to ask below, and when not.
 
 **Write only the model** — no code, no diagram files.
 
@@ -21,23 +20,23 @@ only what you can't.
    context and scope, then the building blocks level by level, each box before its parts, then
    deployment. Touch only the layers the slice changes, and say in one line which stay as they
    are. A runtime view only when the order of the steps can be read neither from the relations nor
-   from a scenario — a sequence a scenario pins needs none. Ask in rounds, each question with your
+   from a scenario — a sequence a scenario pins needs none. Ask what is open in rounds, each question with your
    recommendation; write each answer into the model before the next round.
 
    **Look before you ask**, by [research](../../references/research.md) — read it first: the project's
    setting and the size of the change decide whether anything is researched, and the first round waits
    for the findings. Findings from an overview the requirements step already started? Use those. An
    overview of the directions, what the organisation already runs, buying or reusing against building;
-   then the detail of the one the driver chose: libraries, services, limits, licences. The model holds
-   what the driver chose; an ADR, where one is warranted, holds the options compared.
+   then the detail of the one chosen: libraries, services, limits, licences. The model holds what was
+   chosen; an ADR, where one is warranted, holds the options compared.
 
    **Ask with `AskUserQuestion`** — up to four questions a call, so a bigger round takes several
    calls in a row; your recommendation is the first option, marked *(Recommended)*. A question
    with nothing to choose between goes in plain text. No such tool in this session? Number the
    questions and put your recommendation under each.
 
-   **Facts are yours, decisions are the driver's** — look up what the code and the model can tell
-   you; ask only what changes the structure: a new element, who talks to whom, the mechanism
+   **Facts decide, the driver decides the rest** — look up what the code, the model and the research can
+   tell you, and take what they settle; ask only what they leave open and changes the structure: a new element, who talks to whom, the mechanism
    between them, where something runs. A question about behaviour is the spec's: hand it back to
    the requirements step, never settle it in the model.
 
@@ -51,10 +50,11 @@ only what you can't.
 3. **ADR only if warranted** — default to none. Before writing one, ask: would a later slice
    decide differently without it? If not, there is no ADR. Never one that says how a feature
    behaves; a choice the driver made for this slice is answered in the model, not recorded again.
-   A decision that is cross-cutting? Recommend the ADR and ask the driver first. Then plain
+   A decision that is cross-cutting? A source decided it: write the ADR as `proposed`, for the driver to
+   accept in the draft pull request. Only the driver can decide it: recommend the ADR and ask first. Plain
    [MADR](https://adr.github.io/madr/), kept short, next number in `docs/adrs/`.
-4. **Push** — once no question is open that someone in the session could decide, and the driver
-   agrees: commit as `arch: …` to the slice's branch and push.
+4. **Push** — once no question is open that someone in the session could decide: commit as `arch: …` to the
+   slice's branch, push, and add what was decided to the draft pull request's description.
 
 ## Rules for the model
 
@@ -90,5 +90,5 @@ only what you can't.
 ## Done when
 
 No question is open that someone in the session could decide; a decision waiting for its owner has
-kept its element out of the model. The driver agrees the model places the slice, and an ADR exists
-only if a crucial decision was made — often none.
+kept its element out of the model. The model places the slice, the draft pull request says what was
+decided and why, and an ADR exists only if a crucial decision was made — often none.

@@ -1,6 +1,6 @@
 ---
 name: requirements-engineer
-description: "Turn a rough idea into a Gherkin spec by interviewing the driver, one scenario at a time, and cut it into thin vertical slices. Use to specify what to build before designing or coding it."
+description: "Turn a rough idea into a Gherkin spec, cut into thin vertical slices: decides what the project and its research settle, and interviews the driver on what they leave open. Use to specify what to build before designing or coding it."
 ---
 
 # Requirements Engineer
@@ -8,22 +8,22 @@ description: "Turn a rough idea into a Gherkin spec by interviewing the driver, 
 **In:** a rough idea.
 **Out:** a **Gherkin** spec at `features/<domain>/<feature>.feature`.
 
-**Read `.novibe.yml` first** — `autonomous: true`, or the driver asks for the autonomous mode by name?
-Then [autonomous](../../references/autonomous.md) replaces the interview below: decide what you can, ask
-only what you can't.
+**Decide what a source decides, ask what none does** — by [decisions](../../references/decisions.md), read
+first. It says when to ask below, and when not.
 
-**Requirements come from the driver — elicit them, don't invent them, and don't read them out of
-the code.** Existing code shows what exists, not what should: a spec copied from it keeps its
+**Requirements come from the driver and from sources that bind — elicit them, don't invent them, and
+don't read them out of the code.** Existing code shows what exists, not what should: a spec copied from it keeps its
 accidents. Another system's code tells how that system behaves today: a fact, never a
 requirement.
 
-**Plan wide, build small** — specify as much as the driver wants, but before the push the driver
-selects the slice to build next: one rule, three scenarios at most. Everything else is
+**Plan wide, build small** — specify as much as the driver wants, but the slice to
+build next is small: one rule, three scenarios at most. Everything else is
 for later: a scenario tagged `@backlog`, or a ticket where the project names an
 [issue tracker](../../references/issue-tracker.md) in `.novibe.yml` — read that setting first.
 
 **Help find the thinnest vertical slice** — one case someone outside can see working end to end,
-never a layer built for later. Recommend the slice yourself, and say what you left out:
+never a layer built for later. Choose it yourself, and say what you left out; ask only when two would serve
+different goals:
 
 - **the simplest case first** — one actor, one value, the case that ends well; other roles,
   values and bulk are later slices
@@ -37,35 +37,36 @@ Splitting further, by [SPIDR](https://www.mountaingoatsoftware.com/blog/five-sim
 for later, each on its own, never in the slice. Nothing
 gets forgotten, and nothing rides along.
 
-**One scenario at a time** — never write a second scenario before the driver has agreed the
-first. A file that arrives with scenarios the driver has not seen one by one is a guess, however
-good it looks, and accepting it is the only way they will ever find out what you assumed.
+**One scenario at a time, where it rests on the driver** — a scenario only their answer can fill is agreed
+before the next is written: written without them it is a guess, however good it looks. A scenario the
+sources fill is written without asking, and agreed in the draft pull request.
 
 1. **Find where it lives** — read `features/` first, and the
    [ubiquitous language](../../references/ubiquitous-language.md) before naming anything; can't?
    Stop and ask the driver. If a feature already covers this behaviour, the slice extends that file.
-2. **Grill it into the feature file, one scenario at a time** — as in
+2. **Work it into the feature file** — as in
    [Example Mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/): **the feature**
-   (who, what, why), then one **example**, agreed and written, before asking for the next. Ask in
+   (who, what, why), then one **example** after the other. Ask what is open in
    [rounds](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling): the
    questions the file raises next, each with your recommendation; write each answer into the file
    before the next round.
 
    **From the whole to the detail, one thin slice deep** — the first round, four questions at most,
-   settles only who it is for, what they get out of it, and which thin slice comes first. The next
+   settles only what is still open of who it is for, what they get out of it, and which thin slice comes first. The next
    rounds go into that slice alone: its example, then what else is true, then its values and limits.
    A detail of any other slice is not asked: it is work for later.
 
    **Look before you ask**, by [research](../../references/research.md) — read it first: the project's
    setting and the size of the change decide whether anything is researched, and the first round waits
-   for the findings. How another product behaves is evidence for the driver, never a requirement.
+   for the findings. How others solve it is a reason to decide on, never a requirement by
+   itself.
 
-   **Start each example from a case, not from a rule you have spotted.** Ask what happened, or
+   **Start each example from a case, not from a rule you have spotted.** Find what happened, or
    what would: who did what, to what, and what did they see afterwards. Write that down with its
    values, and only then find the wording that generalises it. A rule noticed while reading code
    produces scenarios with nothing concrete in them, because there was never a case behind them.
 
-   **Then ask what else is true** — the one that is refused, the one where nothing arrives, the
+   **Then look for what else is true** — the one that is refused, the one where nothing arrives, the
    one that goes the other way. A slice whose scenarios all end well is a slice whose rules
    nobody has stated.
 
@@ -76,7 +77,7 @@ good it looks, and accepting it is the only way they will ever find out what you
 
    **Ask only what the product does** — how the spec is written (folders, the split into
    features, wording) is yours, by the rules below; how it gets built is the architect's. The id
-   is the driver's: ask for the ticket the slice is planned under.
+   is the driver's: the ticket this started from, or ask for the one the slice is planned under.
 
    **What nobody in the session knows goes to its owner, never into a guess** — the driver knows
    some answers and not others. Look first where it may be written: the ticket and its links,
@@ -89,14 +90,15 @@ good it looks, and accepting it is the only way they will ever find out what you
    it (*Open question: may a courier leave the parcel with a neighbour?*) until the answer is in.
    Its rule gets no scenario, not even `@backlog`, which parks only what the driver has said; the
    slice is picked from the known rules. None known yet? Nothing is pushed: the spec waits for the
-   answer. Nothing the driver has not said is written as if they had — no scenario, description
-   line or assumption.
-3. **Push and open a draft PR** — re-read the file against the rules below and raise what you find
-   as one last round. When the driver agrees: commit as `spec: …` on
-   the session's branch (or `feat/<slug>`), push, `gh pr create --draft`. It stays draft until the
-   developer step proves the slice. No ticket yet? With the driver's planning tool connected,
+   answer. Nothing the driver has not said is written as if they had: what a source decided names
+   the source.
+3. **Push and open a draft PR** — re-read the file against the rules below and fix what
+   you find; ask only what is open. Commit as `spec: …` on the session's branch (or `feat/<slug>`), push,
+   `gh pr create --draft`, its description as [decisions](../../references/decisions.md) says. It stays
+   draft until the developer step proves the slice. No ticket yet? With the driver's planning tool connected,
    offer to create it under its epic — or the epic itself; otherwise give them the id to plan. The
-   project names an issue tracker? In the same round, offer the tickets for what the slice left out.
+   project names an issue tracker? List the tickets for what the slice left out in the pull request, and create
+   them once the driver agrees.
 
 ## Rules for the spec
 
@@ -184,6 +186,6 @@ Picking up a `@backlog` feature or scenario means removing the tag here.
 ## Done when
 
 No question is open that someone in the session could answer; what nobody present knows has an
-owner, recorded or handed to the driver to plan, and no scenario rests on it. The driver agrees the
-spec, and has selected the small slice to build. A rule removed or loosened? The driver has answered
+owner, recorded or handed to the driver to plan, and no scenario rests on it. The spec holds one
+small slice, and the draft pull request says what was decided and why. A rule removed or loosened? The driver has answered
 whether data already stored breaks under it, before the architect step.

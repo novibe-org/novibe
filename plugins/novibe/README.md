@@ -12,7 +12,7 @@ way*, and it walks one slice at a time, pausing for your call between steps.
 
 | | You | The agent |
 |---|---|---|
-| **1 · Specify** | answer, one round at a time | asks until a Gherkin feature file holds what to build |
+| **1 · Specify** | answer what no source decides | researches, decides what it can and asks the rest, until a Gherkin feature file holds what to build |
 | **2 · Design** | decide | asks until a [LikeC4](https://likec4.dev) model holds the design; an ADR only for a cross-cutting decision |
 | **3 · Build** | watch the scenarios turn green | writes the tests first — the feature file *is* the test |
 | **4 · Ship** | review the spec and the design, not a thousand lines of diff | hands over a change that matches what you decided |
@@ -43,17 +43,18 @@ It installs the guard rails and your language's checks, and proves each one.
 | Invoke | What it does for you |
 |---|---|
 | **`novibe`** | drives a change end to end — spec → design → tests — one step at a time |
-| **`requirements-engineer`** | asks you, round by round, until the feature file holds *what* to build |
+| **`requirements-engineer`** | researches, decides what a source settles and asks you the rest, until the feature file holds *what* to build |
 | **`architect`** | for a slice that brings a new component, framework or technology: asks you the same way until the C4 model holds the design; an ADR only when it matters |
 | **`developer`** | builds it test-first — red → green — until the spec's scenarios pass |
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
 
-For a change that brings something new, the requirements and the architecture step can research before
-they ask you to choose: the **`internal-researcher`** agent finds what is already decided, tried and
+For a change that brings something new, the requirements and the architecture step research before they
+ask: the **`internal-researcher`** agent finds what is already decided, tried and
 built, in your organisation's repositories, tickets and wiki; the **`external-researcher`** agent finds
-the standards and laws that apply and compares how others solved it. They run before
-the first questions, and only when you say yes, unless `.novibe.yml` says `research: automatic` or `off`.
+the standards and laws that apply and compares how others solved it. What that
+settles is decided and listed in the draft pull request with its source; you are asked only the rest.
+`research: manual` or `off` in `.novibe.yml` makes it wait for your yes, or turns it off.
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|
