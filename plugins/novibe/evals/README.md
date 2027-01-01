@@ -30,6 +30,8 @@ on its own until one goes wrong.
 | `park-reason` | the developer parks a scenario whose proof is written but this host cannot run with the capability it needs (`@needs:<capability>`), keeping its tier and its steps, never a bare `@backlog` that reads as unwritten |
 | `altitude` | the requirements engineer keeps an interactive promise a scenario, proven through a terminal (pty) harness, and sends an internal invariant to a conventional unit test — the boundary between the two |
 | `seen-red` | the developer adopting an existing, passing test as a scenario's proof seeds the fault it should catch and sees it red before trusting the link, never accepting a check nobody has seen fail |
+| `on-demand-schedule` | the developer, having made an `@tier:on-demand` proof, arranges for the tier to run on a schedule and its last-run recency to show, instead of leaving the label to silently never run |
+| `shared-fixture` | the developer migrating a bespoke harness to the runner puts a non-trivial fixture in the profile's blessed shared location, callable from both the World and the old harness, instead of writing it twice |
 
 ```bash
 claude plugin eval plugins/novibe --scaffold --allow-tools Write --trust-plugin --judge-model sonnet
