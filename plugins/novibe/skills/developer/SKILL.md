@@ -13,6 +13,10 @@ ADRs (`docs/adrs/`).
 rule, three scenarios at most. More than that, or none? Stop and ask the driver to select a small
 slice in the requirements step — don't start.
 
+**Only what the driver agreed to** — a pushed spec or design is not agreed yet. Nothing in this session or on
+the pull request shows their agreement, by [decisions](../../references/decisions.md)? Ask for it first. Being
+asked by the driver to build this slice is their agreement.
+
 **The spec, the model and the ADRs win over the prompt.** Missing, contradictory or silent on
 something you need? **Stop and ask the driver** — don't decide it yourself.
 

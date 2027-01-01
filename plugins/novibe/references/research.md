@@ -74,10 +74,13 @@ every tool. Whatever needs the web goes to `external-researcher`.
    ADR, a ticket, a commit or a pull request: the source is then *an internal source the driver knows*.
 4. **Decide on what was found**, by [decisions](decisions.md):
    - **A binding source settles it**, a law, a standard or a specification that applies to this project: take
-     it. From the web, only where the `external-researcher` read the sentence at the issuing body's own site
-   - **Another service of the organisation already solves it**: use or extend it. Something speaks for
-     building it here? Ask
-   - **There is a choice**: take the one that fits the criteria best, and keep its biggest drawback. What
+     it. From the web, only where the `external-researcher` read the sentence at the issuing body's own site;
+     its line under *Decided* carries the quote and the link. High risk? A new `external-researcher` looks for
+     that sentence at its source, in the background while you go on, and is back before the push. Not found
+     there? It is not settled: ask
+   - **Another service of the organisation already solves it**: use or extend it. High risk, or something
+     speaks for building it here? Ask
+   - **There is a choice**: high risk? Ask, with the comparison. Otherwise take the one that fits the criteria best, and keep its biggest drawback. What
      most products do is a reason, never binding
    - **Not found**: ask, and say nothing was found
    - **It matters only to a later slice**: it goes with the work for later, with its source

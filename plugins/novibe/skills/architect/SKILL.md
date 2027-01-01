@@ -56,7 +56,7 @@ first. It says when to ask below, and when not.
    record it, as a question of its own. Plain
    [MADR](https://adr.github.io/madr/), kept short, next number in `docs/adrs/`.
 4. **Push** — once no question is open that someone in the session could decide: commit as `arch: …` to the
-   slice's branch, push, and add what was decided to the draft pull request's description.
+   slice's branch, push what [decisions](../../references/decisions.md) lets out, and add what was decided to the draft pull request's description.
 
 ## Rules for the model
 

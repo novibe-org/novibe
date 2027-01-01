@@ -97,8 +97,8 @@ sources fill is written without asking, and agreed in the draft pull request.
    `gh pr create --draft`, its description as [decisions](../../references/decisions.md) says. It stays
    draft until the developer step proves the slice. No ticket yet? With the driver's planning tool connected,
    offer to create it under its epic — or the epic itself; otherwise give them the id to plan. The
-   project names an issue tracker? List the tickets for what the slice left out in the pull request, and create
-   them once the driver agrees.
+   project names an issue tracker? List the tickets for what the slice left out in the pull request, or
+   in the session where the tracker is private and the repository is not, and create them once the driver agrees.
 
 ## Rules for the spec
 

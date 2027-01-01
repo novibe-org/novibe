@@ -18,7 +18,7 @@ steps in order, for one small slice:
    or changes who talks to whom: invoke `architect`. Otherwise say in one line why the model stays
    as it is, and go on.
 5. **Build** — only once the driver agrees to the spec and the design, in the session or on the draft pull
-   request, and the slice is small, every other scenario tagged
+   request, by [decisions](../../references/decisions.md), and the slice is small, every other scenario tagged
    `@backlog` or, where the project names an [issue tracker](../../references/issue-tracker.md), a
    ticket there: invoke `developer`, pointed at the spec, the model and the ADRs; never restate what
    they decide.
