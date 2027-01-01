@@ -27,7 +27,10 @@ ask the driver to run `scaffold` first.
 
 **The World runs end to end** — whatever your runner calls it, it sets up the world the scenarios
 name in the system under test, from synthetic data, never customer data, and grows slice by
-slice; the first slice builds it.
+slice; the first slice builds it. A non-trivial fixture it needs — a seeded data store, a local
+cache, a fake credential set — goes in the profile's blessed shared fixtures location, with one
+source callable from both the World and a bespoke harness being migrated; never write the same
+fixture twice, once in each language.
 
 1. **Run the slice's features → red** — only the features the slice touches; the undefined
    scenarios are the work list.
@@ -45,7 +48,10 @@ slice; the first slice builds it.
 5. **Repeat** until every scenario is green or parked. Each green proof carries its tier —
    `@tier:ci` when the run you just made is fast and deterministic, `@tier:on-demand` when it drove
    real infrastructure (a container, a device, a terminal) and is too heavy for every push; move a
-   scenario's tier when its proof turns out otherwise. A scenario whose steps you have **written**
+   scenario's tier when its proof turns out otherwise. `@tier:on-demand` is not "run it by hand
+   later": the scheduled job runs that tier on a cadence and its last-run recency shows, so a proof
+   that has not run recently reads as stale, never as silently green — if the repository has no
+   scheduled run for the tier yet, stop and ask the driver to run `scaffold`. A scenario whose steps you have **written**
    but this host cannot run — no image builder, no pty — is `@needs:<capability>`
    (`@needs:buildkit`, `@needs:pty`), never `@backlog`: it keeps its tier and its steps, and the
    `scenarios` guard still holds it to having them. `@backlog` is only for a scenario with no proof

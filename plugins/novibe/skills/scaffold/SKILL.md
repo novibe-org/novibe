@@ -27,6 +27,15 @@ write neither Cucumber Messages nor Cucumber JSON, which
 [`@cucumber/json-to-messages`](https://www.npmjs.com/package/@cucumber/json-to-messages)
 converts, is said so in the proposal.
 
+**The on-demand tier runs on a cadence, not by hand** — `ci.yml` runs the `@tier:ci` suite on every
+push, but a `@tier:on-demand` proof kept off that budget never runs if nothing schedules it, and
+"proven" quietly becomes "proven on paper". So the profile also adds a scheduled workflow that runs
+the on-demand tier nightly and before a release, stamps the time of a passing run, and uploads its
+results the same way, so the cockpit shows the on-demand tier's last-run recency — an old one reads
+as stale, not green. The release path gates on that freshness with the shipped
+`.githooks/on-demand-freshness.sh --strict`, so a release cannot claim on-demand proofs it has not
+run. The profile says how.
+
 1. **Detect** — the language from its manifests (`package.json` and `tsconfig.json` mean
    TypeScript), the package manager from the lockfile, and the tools already in use: linter,
    formatter, type checker, BDD runner, CI, hook manager (husky, lefthook), and the NoVibe files

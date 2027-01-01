@@ -10,7 +10,7 @@ of them here. Only what NoVibe needs on top is written below, with its reason.
 | Formatter | [Biome](https://biomejs.dev/guides/getting-started/) | `biome init` | Prettier |
 | Type checker | [`tsc`](https://www.typescriptlang.org/tsconfig/) | `tsc --init` | an existing `tsconfig.json` |
 | Guards | `@novibe-org/gherkin-lint-plus`, `likec4`, `madr-lint@0.4.2` | — | — |
-| CI | GitHub Actions `ci.yml`: lint, typecheck, test | [setup-node](https://github.com/actions/setup-node) | an existing workflow, with the missing steps added |
+| CI | GitHub Actions `ci.yml`: lint, typecheck, test (`@tier:ci`); `scheduled.yml`: the `@tier:on-demand` tier on a cadence | [setup-node](https://github.com/actions/setup-node) | an existing workflow, with the missing steps added |
 
 Offer Biome as the linter too, for a repository that wants one tool; oxlint is the default.
 
@@ -28,6 +28,12 @@ The package manager is the one the lockfile names; none, npm.
 - **Step definitions and the World live in `test/`**, never in `features/`: a `spec:` commit
   touches only `features/`, so code there could never be committed. In `cucumber.json`:
   `"import": ["test/support/**/*.ts", "test/steps/**/*.ts"]`.
+- **A non-trivial fixture has one source, in `test/fixtures/`** — a seeded data store, a local
+  cache, a fake credential set: written once in `test/fixtures/<name>.ts`, exporting a programmatic
+  `up()` / `down()` the World imports, and runnable as a CLI (`tsx test/fixtures/<name>.ts up|down`)
+  so a bespoke harness being migrated — an old shell `e2e` — calls the *same* code instead of
+  reimplementing the setup in its own language. One source: deleting the fixture fails both callers.
+  A migration reuses a fixture; it never forks it into the World's language and the old harness's.
 - **A slice adds files, never edits shared wiring** — the `import` globs above are what let two
   slices be built at once without colliding: a new slice drops its steps into a new file under the
   glob, and cucumber finds it; nothing lists the step files by hand for a slice to edit. The
@@ -49,7 +55,20 @@ The package manager is the one the lockfile names; none, npm.
   `@needs:`-blocked one included — is caught, while an unwritten `@backlog` is not.
 - **The guards' tools are devDependencies** — each guard skips quietly without its tool.
 - **Scripts the pipeline runs**: `lint` (`oxlint --deny-warnings && biome format .`), `typecheck`
-  (`tsc --noEmit`), `test` (`NODE_OPTIONS='--import tsx' cucumber-js`).
+  (`tsc --noEmit`), `test` (`NODE_OPTIONS='--import tsx' cucumber-js`). `ci.yml`'s `test` runs the
+  per-push tier: `cucumber-js --tags '@tier:ci'`.
+- **The on-demand tier runs on a schedule, and its freshness shows** — a label alone lets a
+  `@tier:on-demand` proof never run, so "proven" quietly means "proven on paper". `scheduled.yml`
+  runs it on a cadence and on release — `on: { schedule: [{ cron: '0 3 * * *' }], release: { types:
+  [published] }, workflow_dispatch: {} }` — with `cucumber-js --tags '@tier:on-demand and not
+  @needs:buildkit and not @needs:pty'` (drop from the tag filter only the capabilities the scheduled
+  host lacks). On a passing run it stamps the time — `date -u +%s > test/results/on-demand.ran` —
+  and uploads `test/results/` as `test-results` (`if: always()`), so the
+  [cockpit](https://github.com/novibe-org/cockpit) reads the on-demand tier's last-run recency
+  beside the per-push one. A release job runs `.githooks/on-demand-freshness.sh --strict` over the
+  restored stamp: it exits non-zero when the tier is stale (no passing run within
+  `FRESH_WINDOW_DAYS`, 7 by default) or has never run, so a release cannot ship on-demand proofs it
+  has not actually run.
 - **The results as Cucumber Messages**, which every run keeps: in `cucumber.json`,
   `"format": ["progress", "message:test/results/messages.ndjson"]`.
 
