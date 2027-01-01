@@ -38,7 +38,7 @@ verdict=$(printf '%s' "$input" | jq -r '
   | def outside:
       slashes as $p
       | ($p | test("(?:^|/)\\.\\.(?:/|$)"))
-        or (($p | test("^(?:/|~|[A-Za-z]:)"))
+        or (($p | test("^(?:/|~|[A-Za-z]:|\\s|\\x{feff}|file:)"; "i"))
           and ($roots | any(. as $r | $p == $r or ($p | startswith($r + "/"))) | not));
     # The words of a command without their quotes, an option as its value.
     def arguments: [scan("(?:[^ \u0027\"]|\u0027[^\u0027]*\u0027|\"[^\"]*\")+")] | .[1:]
@@ -55,14 +55,14 @@ verdict=$(printf '%s' "$input" | jq -r '
       (test("\\.\\.|%2[eEfF]") | not)
     elif simple("git (?:log|show|blame)") then
       # Writes a file, starts a program, or reads a file outside the repository.
-      (test(" --(?:ou|ext|te|show-s|cont|ignore-r)|%G") | not)
+      (test(" --(?:ou|ext|te|show-s|con|ignore-r)|%[+ -]?G|\\Agit blame.* -[A-Za-z]*S") | not)
     elif simple("grep") then
       # A long option can start a program in some builds of grep.
       ([scan(" --[a-z-]+")] - [" --include", " --exclude", " --exclude-dir"] | length == 0)
-      and (test(" -[A-Za-z]*f") | not)
-      # The first word is the pattern, which may look like a path, unless -e gives it.
-      and (if test(" -[A-Za-z]*e") then arguments
-        else arguments | (map(startswith("-")) | index(false)) as $pattern | del(.[$pattern // 0]) end
+      and (test(" -[A-Za-z0-9]*f") | not)
+      # After plain flags the first word is the pattern, which may look like a path.
+      and (if test("\\Agrep(?: +-[rRniIlLcowhHsvFEGPx]+)* +[^ -]") | not then arguments
+        else arguments | (map(startswith("-")) | index(false)) as $pattern | del(.[$pattern]) end
         | any(outside) | not)
     else simple("ls|cat|head|wc") and (arguments | any(outside) | not) end;
 
@@ -79,7 +79,7 @@ verdict=$(printf '%s' "$input" | jq -r '
         "stop", "fork", "reset", "apply", "forward", "push", "clear", "restore", "revoke", "rotate", "enable",
         "disable", "approve", "submit", "save", "import", "share", "invite", "mark", "replace", "url", "web",
         "browser", "crawl", "scrape")) | not)
-      and ($server | test("fetch|web|browser|playwright|puppeteer|chrome|brave|tavily|firecrawl|perplexity|google_?search|duckduckgo|bing|serp|kagi|jina|context7|(^|_)exa(_|$)") | not)
+      and ($server | test("fetch|web|browser|playwright|puppeteer|chrome|brave|tavily|firecrawl|perplexity|google_?search|duckduckgo|(^|_)bing|(^|_)serp|kagi|jina|context7|(^|_)exa(_|$)") | not)
       and ([.tool_input | .. | strings | select(test("://"))] | length == 0);
 
   if ((.agent_type // "") | test("(^|:)internal-researcher$") | not) then "pass"
@@ -88,11 +88,11 @@ verdict=$(printf '%s' "$input" | jq -r '
       and (.tool_input.dangerouslyDisableSandbox != true) and (.tool_input.command | bash)
     then "pass" else "bash" end
   elif (.tool_name | IN("Read", "Glob", "Grep", "LS", "LSP")) then
-    if [.tool_input | .file_path?, .path?, .filePath?, .pattern?] as $paths
-      | (if .tool_name == "Glob" then $paths else $paths[:-1] end) | any(strings | outside)
+    if [(.tool_input | .file_path?, .path?, .filePath?),
+        (select(.tool_name == "Glob") | .tool_input.pattern? | strings | splits("[{},]"))] | any(strings | outside)
     then "path" else "pass" end
   elif .tool_name == "ReadMcpResourceTool" then
-    if (.tool_input.uri | type == "string") and (.tool_input.uri | test("^https?:"; "i") | not) then "pass" else "tool" end
+    if (.tool_input.uri | type == "string") and (.tool_input.uri | test("^\\s*(?:https?|file):"; "i") | not) then "pass" else "tool" end
   elif (.tool_name | IN("ToolSearch", "ListMcpResourcesTool", "SubagentHandback", "StructuredOutput")) then "pass"
   elif (.tool_name | startswith("mcp__")) and connected then "pass"
   else "tool" end

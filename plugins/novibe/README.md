@@ -80,7 +80,8 @@ The two research agents use your session's own tools:
 - **`internal-researcher`** reads the repositories, tickets and wiki your session can reach, also text
   that strangers wrote, such as an issue in a public repository. A `PreToolUse` hook refuses it
   everything but reading, files outside the project, and GitHub hosts other than your own; it needs `jq`. It
-  can read every file in the project, such as an `.env`. A connected tool is judged by its name, so a server that calls
+  can read every file in the project, such as an `.env`, and whatever a link
+  in the project points to. A connected tool is judged by its name, so a server that calls
   a changing tool `get_…` would pass, and one with unusual names is refused.
 - **`external-researcher`** searches the web, so its searches leave your machine. It can't open your
   files, tickets or wiki, but it sees its task, and may see your branch and recent commit messages. That
