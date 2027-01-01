@@ -100,7 +100,7 @@ verdict=$(printf '%s' "$input" | jq -r '
 
 case $verdict in
   pass) exit 0 ;;
-  bash) refuse "one plain command per call, without pipes, redirection, variables or addresses: gh search, gh repo list|view, gh issue|pr|release list|view, gh pr diff, gh api repos/<owner>/<repo>/contents/<path>, git log|show|blame, and grep, ls, cat, head, wc inside the project. Don't look for a way around this; what you can't read goes under Not searched." ;;
+  bash) refuse "one plain command per call, without pipes, redirection, variables, addresses, --jq, --template or --web: gh search, gh repo list|view, gh issue|pr|release list|view, gh pr diff, gh api repos/<owner>/<repo>/contents/<path>, git log|show|blame, and grep, ls, cat, head, wc inside the project. Don't look for a way around this; what you can't read goes under Not searched." ;;
   path) refuse "only files inside the project. Don't look for a way around this; what you can't read goes under Not searched." ;;
   tool) refuse "this tool may change or send something. Don't look for a way around this; what you can't read goes under Not searched." ;;
   *) refuse "this call could not be checked." ;;
