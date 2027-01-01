@@ -27,12 +27,12 @@ Not worth it, or in doubt? Don't start them and don't explain why; in doubt, off
 
 ## The agents
 
-Kept apart on purpose — a page or a ticket can carry text meant to steer the agent that reads it, so
-neither can both see what is private and send it out:
+Kept apart on purpose — a page or a ticket can carry text meant to steer the agent that reads it, so the one
+that searches the web sees nothing private:
 
 | Agent | Looks in | Held back by |
 |---|---|---|
-| **`internal-researcher`** | the code, the organisation's other repositories, the tickets and the wiki | the plugin's guard: it can only read |
+| **`internal-researcher`** | the code, the organisation's other repositories, the tickets and the wiki | its instructions, and what the session lets every agent do: permission prompts, a sandbox, a limited token |
 | **`external-researcher`** | the public web: standards, laws, other products, libraries | its tools: it can't open a repository, a ticket or the wiki |
 
 **From the overview to the detail, like the questions** — never research a detail of something the
