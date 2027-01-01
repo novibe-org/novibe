@@ -68,18 +68,17 @@ every tool. Whatever needs the web goes to `external-researcher`.
    Another repository's decision is evidence here, not binding. An option from outside that the project
    has already ruled out is left out, or shown as that.
 
-   **What is private stays private** — check first whether this repository is public
-   (`gh repo view --json visibility`); can't tell? Treat it as public. There, what comes from a private
-   repository, a wiki or a planning tool is told to the driver, never written into the spec, the model, an
-   ADR, a ticket, a commit or a pull request: the source is then *an internal source the driver knows*.
+   **What is private stays private** — it is told to the driver, and written only where
+   [decisions](decisions.md) lets it out before the first push. Left out of a public repository, the source is *an
+   internal source the driver knows*.
 4. **Decide on what was found**, by [decisions](decisions.md):
    - **A binding source settles it**, a law, a standard or a specification that applies to this project: take
      it. From the web, only where the `external-researcher` read the sentence at the issuing body's own site;
      its line under *Decided* carries the quote and the link. High risk? A new `external-researcher` looks for
      that sentence at its source, in the background while you go on, and is back before the push. Not found
      there? It is not settled: ask
-   - **Another service of the organisation already solves it**: use or extend it. High risk, or something
-     speaks for building it here? Ask
+   - **Another service of the organisation already solves it**: use or extend it. High risk and no accepted
+     decision here names it, or something speaks for building it here? Ask
    - **There is a choice**: high risk? Ask, with the comparison. Otherwise take the one that fits the criteria best, and keep its biggest drawback. What
      most products do is a reason, never binding
    - **Not found**: ask, and say nothing was found
