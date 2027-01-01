@@ -78,16 +78,17 @@ ships no MCP server, and has no server of its own to send anything to.
 The two research agents use your session's own tools:
 
 - **`internal-researcher`** reads the repositories, tickets and wiki your session can reach, also text
-  that strangers wrote, such as an issue in a public repository. A `PreToolUse` hook refuses it
-  everything but reading, files outside the project, and GitHub hosts other than your own; it needs `jq`. It
-  can read every file in the project, such as an `.env`, and whatever a link
-  in the project points to. A connected tool is judged by its name, so a server that calls
-  a changing tool `get_…` would pass, and one with unusual names is refused.
+  that strangers wrote, such as an issue in a public repository. It is told only to
+  read and has no tool to edit files or open web pages, but it has your shell: that it changes and sends nothing
+  is an instruction, not a lock.
 - **`external-researcher`** searches the web, so its searches leave your machine. It can't open your
   files, tickets or wiki, but it sees its task, and may see your branch and recent commit messages. That
   the task holds nothing private is an instruction to the step, not a lock.
 
-Their reports go back to your session, which has all your tools: keep its permission prompts on.
+A text written to steer an agent can reach your session through them, as through any ticket it reads itself. What
+limits the damage is outside the plugin: keep the permission prompts on. Without them, run the session in a sandbox
+such as [agentbox](https://github.com/novibe-org/agentbox), with a GitHub token limited to the repositories it
+needs.
 `research: off` in `.novibe.yml` turns them off.
 
 `scaffold` downloads the guard rails from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
