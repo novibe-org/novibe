@@ -69,4 +69,27 @@ else
   echo "GREEN git: gh is not installed, so the guard skips every push"
   failed=1
 fi
+# A branch's own hook must not run when it is checked out, once the hooks are turned on as in settings.json.
+clone=$tree.clone
+git clone -q --no-hardlinks "$repo" "$clone"
+(
+  cd "$clone" || exit
+  git update-ref refs/remotes/origin/main "$start"
+  git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+  git switch -q --detach "$start"
+  git show refs/remotes/origin/HEAD:.githooks/install.sh | sh || exit
+  git switch -q -c seeded-fault
+  printf '#!/bin/sh\ntouch "%s/ran"\n' "$clone" >.githooks/post-checkout
+  chmod +x .githooks/post-checkout
+  git add .githooks && git -c user.name=novibe -c user.email=novibe@localhost commit -qm "feat: seeded fault" --no-verify
+  git switch -q --detach "$start" && git switch -q seeded-fault
+  [ ! -e ran ] && [ -x "$(git config core.hooksPath)/pre-push" ]
+)
+if [ $? -eq 0 ]; then
+  echo "red hooks"
+else
+  echo "GREEN hooks: a branch's own hook ran on checkout, or the hooks did not turn on"
+  failed=1
+fi
+rm -rf "$clone"
 exit $failed
