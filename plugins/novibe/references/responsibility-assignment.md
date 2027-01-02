@@ -19,15 +19,7 @@ is none: it stays in that part, without a question, an option or a word about ow
 *How does it hear of it?* Only once the first is answered. Whoever asks can be gone a moment later; what must
 finish without it belongs to a part that is still there, next to the state.
 
-**Two signs that a job sits in the wrong part:**
-
-- **Fat client** — an app, a page or a command-line tool decides, or keeps the state, for work that others rely
-  on or that must finish without it. It belongs on the server.
-- **Scripts instead of a service** — a job spread over scripts or pipeline steps that has to remember, retry or
-  react. It belongs in one service that is tested as one.
-
-Neither is a rule: a client owns what concerns only its user, and a script is right for what runs once and can
-simply run again.
+The usual signs of a wrong owner are R1 to R4 of the [architecture smells](architecture-smells.md).
 
 ## The options
 

@@ -31,6 +31,11 @@ first. It says when to ask below, and when not.
    superseded ones too: a driver that a replaced ADR had and its successor doesn't mention still holds until the
    driver gives it up, so ask. A slice without a new job skips all of this without a word, old ADRs included.
 
+   **Design by the [architecture smells](../../references/architecture-smells.md)** — read them when the slice
+   changes the model, before the first option. Check each option and the finished design against them: fix a
+   smell the slice brings, or say in one line why it is right here. One that was there before is named to the
+   driver only where the slice makes it worse.
+
    **Look before you ask**, by [research](../../references/research.md) — read it first: the project's
    setting and the size of the change decide whether anything is researched, and the first round waits
    for the findings. Findings from an overview the requirements step already started? Use those. An

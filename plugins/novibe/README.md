@@ -58,7 +58,7 @@ It runs when you say yes; `research: automatic` or `off` in `.novibe.yml` starts
 
 | Agent | Reviews, before you are asked about a key decision |
 |---|---|
-| **`design-review`** | a design that needs an ADR, or contradicts or replaces one: whether each job sits in the part that should own it, which option is missing, and what is bigger than it needs to be |
+| **`design-review`** | a design that needs an ADR, or contradicts or replaces one: by the [architecture smells](references/architecture-smells.md), such as a fat client or a shared database, each finding cited by its ID |
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|
