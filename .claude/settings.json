@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "git -C \"${CLAUDE_PROJECT_DIR}\" config core.hooksPath .githooks"
+            "command": "cd \"${CLAUDE_PROJECT_DIR}\" && { git show refs/remotes/origin/HEAD:.githooks/install.sh || git show refs/remotes/origin/main:.githooks/install.sh; } 2>/dev/null | sh"
           }
         ]
       }

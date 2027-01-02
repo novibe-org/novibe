@@ -50,7 +50,8 @@ converts, is said so in the proposal.
    It takes the guard rails from the plugin's release (`.githooks/`, the Gherkin and MADR lint
    rules, the security audit check, the architecture diff that comments on each pull request
    with the views it changed, `.claude/settings.json` pinned to that release,
-   `.novibe.yml`) and turns the hooks on. Each line says what it did with a file: `added`, `kept`
+   `.novibe.yml`). The hooks run from the default branch, so they turn on in the first session
+   after the pull request is merged: say so to the driver. Each line says what it did with a file: `added`, `kept`
    (the same already), `updated` (unchanged since an older release, now replaced), or `differs`
    (changed in this repository) — show the driver the diff and ask which stays; an entry hook
    that differs only by a guard of the repository's own keeps it by moving that guard into

@@ -180,10 +180,11 @@ the credential-path check:
 | [phases](docs/conventions/phases.md) | a `spec:` commit touching more than the spec, an `arch:` commit more than the model and ADRs, and any other commit touching either |
 
 Claude sessions turn the hooks on themselves, wherever they run, through
-[`.claude/settings.json`](.claude/settings.json). Pushing without Claude? Once per clone:
+[`.claude/settings.json`](.claude/settings.json), from the default branch: a change to a guard takes
+effect once it is merged. Pushing without Claude? Once per clone, and again after such a change:
 
 ```bash
-git config core.hooksPath .githooks
+git show refs/remotes/origin/HEAD:.githooks/install.sh | sh
 ```
 
 **Run `/novibe:scaffold`** — the `scaffold` skill installs them from the plugin's release and proves
