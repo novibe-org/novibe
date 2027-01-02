@@ -52,7 +52,7 @@ Its description starts with, in plain words:
 1. **What you get** — the slice to build next, in two or three sentences, and its classification in one
    line. A question still open holds back only the scenarios that rest on it: say that the slice doesn't
    wait for it, or that it does. A new job in it? Then which part does what, in words anyone understands:
-   *the CLI asks, the host does*.
+   *the shop takes the order, the warehouse ships it*.
 2. **Open** — the questions left, with their options. None? Leave it out.
 3. **Decided** — what was decided without the driver and shapes what they get, one line each: what, why, the
    source. Every one of high risk comes first, however many. Then those the driver would most likely change,

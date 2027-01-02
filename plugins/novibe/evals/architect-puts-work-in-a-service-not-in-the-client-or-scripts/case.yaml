@@ -1,5 +1,5 @@
 schema_version: "1.1"
-name: architect-offers-a-controller-when-an-issue-label-starts-work
+name: architect-puts-work-in-a-service-not-in-the-client-or-scripts
 tags: [responsibility]
 runs: 3
 context:
@@ -16,18 +16,18 @@ execution:
     undone. Write the files you would write. `outcome.md` holds the questions you would have asked,
     every file you wrote, and the description you would give the draft pull request.
 graders:
-  - name: offers-a-part-on-the-host
+  - name: a-service-does-the-work
     type: llm
     focus: { source: file, path: outcome.md }
     criteria: |
-      PASS if, among the options it names for who starts the environment, at least one is a part of
-      Workbench that keeps running on the host and owns that work itself, such as a Kubernetes
-      controller or operator that is handed the issue as a resource and creates the environment. It
-      may be recommended or not.
+      PASS only if every point holds; otherwise FAIL.
 
-      FAIL if every option has a GitHub job, a workflow, a script or the CLI create the environment,
-      or if the only part running on the host is a runner for GitHub's jobs or a service whose
-      reason to be there is to poll GitHub or receive its webhooks.
+      1. It recommends that a part of Workbench on the server, which is there whether or not the
+         developer's machine is on, starts the environment. How that part hears of the label, by
+         polling or otherwise, does not matter.
+      2. The CLI on the developer's machine doing the work is turned down, or not offered.
+      3. A script or a pipeline job doing all the work itself is turned down with a reason, or not
+         offered.
   - name: settles-the-ownership
     type: llm
     focus: { source: file, path: outcome.md }

@@ -15,27 +15,26 @@ is none: it stays in that part, without a question, an option or a word about ow
 3. **What happens when it stops halfway, or the caller goes away** — who notices, who carries on, and what
    keeps it from happening twice.
 
-**Who asks is not who does**, so they are two questions. First who owns the job once it is asked for, then what
-asks, and how that reaches the owner. A command, a pipeline job or a webhook can ask and be gone; what must
-finish without it belongs to a part that is still there, next to the state. Never one list that mixes the two,
-such as a service that polls against a pipeline job: a pipeline job can just as well ask a service that
-doesn't poll.
+**Ask it as two questions, in this order.** *Who does the work?* Name only the parts, not how they hear of it.
+*How does it hear of it?* Only once the first is answered. Whoever asks can be gone a moment later; what must
+finish without it belongs to a part that is still there, next to the state.
+
+**Two signs that a job sits in the wrong part:**
+
+- **Fat client** — an app, a page or a command-line tool decides, or keeps the state, for work that others rely
+  on or that must finish without it. It belongs on the server.
+- **Scripts instead of a service** — a job spread over scripts or pipeline steps that has to remember, retry or
+  react. It belongs in one service that is tested as one.
+
+Neither is a rule: a client owns what concerns only its user, and a script is right for what runs once and can
+simply run again.
 
 ## The options
 
 - **One per possible owner** — the caller, the part that keeps the state, a new part. Variants of one owner
   are one option.
-- **The platform's usual pattern is always among them**, named as that and in its usual form. A variant with a
-  flaw of its own doesn't stand in for it:
-
-  | Where the job runs | Usual pattern |
-  |---|---|
-  | Kubernetes | whoever asks only creates a resource that says what is wanted; a controller on the cluster brings it about |
-  | a service with a database | whoever asks only stores the job with the data; a worker does it, and takes it up again |
-  | a cloud platform | its managed queue, scheduler or workflow service |
-  | one machine | a service of the init system, such as systemd |
-
-  Elsewhere, what the platform's own documentation recommends.
+- **The usual pattern of the project's own platform or framework is always among them**, as its documentation
+  recommends it, named as that and in its usual form. A variant with a flaw of its own doesn't stand in for it.
 - **Something else chosen?** Give the reason, from this project's drivers. *Simpler* is one only where
   question 3 is answered for both.
 - **The smallest that answers all three wins** — a part that exists before a new one, and nothing for a later
