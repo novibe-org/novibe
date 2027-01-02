@@ -131,6 +131,23 @@ The vision, the epic and why it matters usually come first, in that tool; NoVibe
 into slices. Ask `requirements-engineer` to create the slice's ticket under the epic — or the epic
 itself — when your tool is connected. More of this will be automated.
 
+What a slice leaves for later stays in the feature file, tagged `@backlog`. Rather have it as tickets,
+to prioritise and pick up? Name your issue tracker in `.novibe.yml`, and NoVibe offers those instead:
+
+```yaml
+issue_tracker: github
+```
+
+or
+
+```yaml
+issue_tracker: jira
+project: PAY
+```
+
+[Issue tracker](docs/conventions/issue-tracker.md) says how to connect each. `@backlog` scenarios you
+already have stay valid; `/novibe:scaffold` offers to move them.
+
 ## 📚 Examples
 
 | | |
@@ -168,7 +185,7 @@ each one. Or adopt them by hand, copying from where each file already lives, at 
 
 | Copy | For |
 |---|---|
-| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough |
+| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough; `issue_tracker` turns work for later into tickets |
 | [`.githooks/`](.githooks/) | the entry hooks, and the guards in `pre-push.d/` and `pre-commit.d/` |
 | [`.gherkin-lintrc`](.gherkin-lintrc) | the feature-file lint |
 | [`.madrlintrc.json`](.madrlintrc.json) | the ADR lint |

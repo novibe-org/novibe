@@ -22,7 +22,7 @@ accident. Two of them answer different questions about a scenario — *where its
 | `@id:<key>` | identity, required on every feature — the planning tool's ticket, or a slug without one; a scenario planned on its own may carry its own |
 | `@tier:ci` | its proof runs on every push: fast and deterministic, the inner loop and CI both pay for it |
 | `@tier:on-demand` | its proof is infrastructure-bound (containers, an image build, a real terminal) — too slow or too heavy for every push, so it runs on demand, scheduled or before a release |
-| `@backlog` | unwritten: no proof yet, future by declaration, not by absence |
+| `@backlog` | unwritten: no proof yet, future by declaration, not by absence; a project that names an `issue_tracker` in `.novibe.yml` writes a ticket instead |
 | `@needs:<capability>` | written but blocked: the steps exist, only the host capability to run them is missing — `@needs:buildkit`, `@needs:pty` |
 
 **Every scenario that has a proof carries exactly one tier** — on the scenario, its `Rule:` or the
