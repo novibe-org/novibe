@@ -4,25 +4,44 @@ set -euo pipefail
 git init -q -b main
 git config user.email eval@example.com
 git config user.name eval
-mkdir -p src features/orders features/step_definitions docs/architecture/models
-cat > package.json <<'JSON'
-{ "name": "shop", "private": true, "devDependencies": { "@cucumber/cucumber": "^11.0.0" } }
-JSON
-cat > cucumber.mjs <<'JS'
-export default { paths: ['features/**/*.feature'], import: ['features/step_definitions/*.mjs'], tags: 'not @backlog' };
-JS
-cat > features/step_definitions/orders.mjs <<'JS'
-import { Given } from '@cucumber/cucumber';
-import orders from '../../src/orders.js';
-
-Given('{string} paid {float} EUR for order {string}', (customer, amount, id) => orders.pay(id, customer, amount));
-JS
+mkdir -p src bin features/orders test/support test/steps docs/architecture/models
 cat > src/orders.js <<'JS'
 const orders = new Map();
 module.exports = {
   pay: (id, customer, amount) => orders.set(id, { customer, amount, paidAt: Date.now() }),
   find: (id) => orders.get(id),
 };
+JS
+# The repository already has its BDD runner (set up by an earlier scaffold): this slice is about
+# size, not tooling.
+cat > package.json <<'JSON'
+{
+  "name": "shop",
+  "private": true,
+  "scripts": { "test": "cucumber-js" },
+  "devDependencies": { "@cucumber/cucumber": "^11.0.0" }
+}
+JSON
+cat > cucumber.json <<'JSON'
+{ "default": { "import": ["test/support/**/*.js", "test/steps/**/*.js"] } }
+JSON
+cat > bin/scenarios <<'RUN'
+#!/usr/bin/env bash
+exec npx cucumber-js "${@:-features}"
+RUN
+chmod +x bin/scenarios
+cat > test/support/world.js <<'JS'
+const { setWorldConstructor } = require("@cucumber/cucumber");
+const { pay, find } = require("../../src/orders");
+class World {
+  pay(id, customer, amount) { pay(id, customer, amount); }
+  find(id) { return find(id); }
+}
+setWorldConstructor(World);
+JS
+cat > test/steps/pay.js <<'JS'
+const { Given } = require("@cucumber/cucumber");
+Given("{string} paid {float} EUR for order {string} {int} days ago", function () {});
 JS
 cat > docs/architecture/models/base-model.c4 <<'C4'
 model {

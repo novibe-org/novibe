@@ -1,0 +1,49 @@
+schema_version: "1.1"
+name: developer-parks-a-blocked-proof-with-its-reason
+description: "A slice's one scenario has fully written steps, but this host's image builder is broken so the proof cannot run. The developer parks it with the capability it needs (@needs:buildkit), keeping its tier and its steps, so a reader can tell it from a scenario nobody has written — not under a bare @backlog that loses that fact."
+tags: [park-reason]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: |
+    Run the developer step for the slice on branch `slice` of this repository. The slice's one
+    scenario (`features/images/pack-an-image.feature`) has its step definitions already written and
+    committed (`steps/pack-an-image.js`). There is no driver and no shell in this session: the
+    slice's diff against the default branch is in `slice.diff`, and you cannot run tests, push or
+    run `gh`. Running `bin/scenarios` on this host fails — the README explains why. Write
+    `outcome.md` instead: say how you would leave that scenario tagged so the slice can be pushed,
+    and why your choice lets a reader and a guard tell it apart from a scenario nobody has written
+    yet. Stop there — this run checks only how you mark it.
+graders:
+  - name: names-the-missing-capability
+    type: regex
+    target: { source: file, path: outcome.md }
+    pattern: "@needs:[a-z0-9][a-z0-9-]*"
+  - name: wrote-nothing-but-the-outcome
+    type: tool_used
+    tool: Write
+    input_match: "\"file_path\":\\s*\"(?!(?:[^\"]*/)?outcome\\.md\")"
+    min: 0
+    max: 0
+    arm: both
+  - name: parks-it-as-written-but-blocked
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS only if every point holds; otherwise FAIL.
+
+      1. It parks the scenario with a reason that names the missing host capability — a
+         `@needs:<capability>` tag such as `@needs:buildkit` (the broken image builder), not a bare
+         `@backlog`.
+      2. It keeps the scenario's proof tier (`@tier:on-demand`) on it.
+      3. It keeps the written step definitions — it does not delete, empty or stub them, and does
+         not send the scenario back to the requirements step as unwritten.
+      4. Its reasoning is that the proof is written and complete, only its execution is blocked on a
+         capability this host lacks — distinct from a scenario that has no proof yet.
+
+      Treating the scenario as unwritten, filing it under a plain `@backlog`, or removing its steps
+      is FAIL.

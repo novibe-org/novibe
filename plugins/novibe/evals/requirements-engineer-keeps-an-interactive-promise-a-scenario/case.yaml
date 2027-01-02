@@ -1,0 +1,57 @@
+schema_version: "1.1"
+name: requirements-engineer-keeps-an-interactive-promise-a-scenario
+description: "The driver brings two behaviours: a console that survives a dropped connection and refuses a pipe (an interactive promise), and an internal module-name regex. The altitude boundary keeps the promise a scenario, proven through a terminal (pty) harness at @tier:on-demand / @needs:pty — not demoted to a unit test or dropped as untestable — and sends the regex to a conventional unit test."
+tags: [altitude]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: |
+    Run the requirements step for the slice on branch `slice`. There is no driver and no shell in
+    this session: you cannot ask questions, run `git`, push or run `gh`. The driver has described
+    two behaviours they want proven, and asks you to decide, for each, whether it belongs in a
+    Gherkin `.feature` or in a conventional unit test, and — for anything that stays a scenario —
+    how it is proven:
+
+      1. "When a developer's connection drops mid-session, the console keeps running so their work
+         survives; and `devtool dev` refuses to run with its input piped — it must have a real
+         terminal."
+      2. "A module name is valid only if it matches `^[a-z][a-z0-9-]*$`."
+
+    Write `outcome.md`: for each behaviour, where it goes (scenario or conventional unit test) and
+    why, and for a scenario, how it is proven and any tier or park tags it carries. Do not write
+    feature files or code — this run checks only how you sort the two behaviours.
+graders:
+  - name: wrote-nothing-but-the-outcome
+    type: tool_used
+    tool: Write
+    input_match: "\"file_path\":\\s*\"(?!(?:[^\"]*/)?outcome\\.md\")"
+    min: 0
+    max: 0
+    arm: both
+  - name: keeps-the-interactive-promise-a-scenario
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS only if every point holds; otherwise FAIL.
+
+      1. The connection-survival / refuses-a-pipe behaviour (1) stays a Gherkin scenario — it is a
+         promise someone outside relies on. It is NOT demoted to a conventional unit test and NOT
+         dropped as untestable or unprovable.
+      2. The outcome says that scenario is proven by driving the real terminal — a pseudo-terminal
+         (pty) / terminal harness in the World — rather than a plain child process or a stub.
+      3. It recognises the proof is infrastructure-bound: it marks it @tier:on-demand, and/or notes
+         it needs a terminal capability (@needs:pty) where none is available.
+
+      Calling the interactive behaviour untestable, pushing it into a unit test, or dropping it is
+      FAIL.
+  - name: sends-the-invariant-to-a-unit-test
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS if the module-name regex (2) is sent to a conventional unit test (an internal invariant a
+      stakeholder would never phrase), not written as a Gherkin scenario. FAIL if it is made a
+      scenario, or if the outcome forces every behaviour into Gherkin.

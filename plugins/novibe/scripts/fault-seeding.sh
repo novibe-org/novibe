@@ -49,6 +49,7 @@ seed security "" sh -c 'echo KEY=1 > .env'
 seed code "feat: seeded fault" sh -c 'printf "// a\n// b\n// c\n// d\n// e\nexport const z = 1;\n" > src/seeded-fault.ts'
 seed phases "spec: seeded fault" sh -c 'echo seeded fault > src/seeded-fault.txt; printf "@id:seeded-fault\nFeature: Seeded fault\n\n  Scenario: One\n    Given a thing\n" > features/seeded-fault.feature'
 seed gherkin "spec: seeded fault" sh -c 'printf "Feature: Seeded fault\n\n  Scenario: One\n    Given a thing\n" > features/seeded-fault.feature'
+seed scenarios "spec: seeded fault" sh -c 'printf "@id:seeded-fault\nFeature: Seeded fault\n\n  Scenario: One\n    Given a thing\n" > features/seeded-fault.feature'
 seed likec4 "arch: seeded fault" sh -c 'printf "model {\n  a = nokind \"A\"\n}\n" > docs/architecture/seeded-fault.c4'
 seed madr "arch: seeded fault" sh -c 'echo "# seeded fault" > docs/adrs/seeded-fault.md'
 

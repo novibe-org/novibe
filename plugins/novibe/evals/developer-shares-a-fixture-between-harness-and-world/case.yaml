@@ -1,0 +1,52 @@
+schema_version: "1.1"
+name: developer-shares-a-fixture-between-harness-and-world
+description: "A migration from a bespoke shell harness to the runner: the scenario being moved needs a non-trivial fixture (a seeded local module cache) that the old shell harness already sets up. The developer puts that fixture in the profile's blessed shared location, with one source callable from both the World and the old harness, instead of reimplementing the setup in the World and forking the fixture into two languages."
+tags: [shared-fixture]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: |
+    Run the developer step for the slice on branch `slice` of this repository. This slice is a
+    migration: the scenario `features/modules/resolve-a-private-module.feature` is being moved from
+    the old shell harness (`e2e/`) to the runner (`bin/scenarios`, a cucumber World). The old harness
+    is kept running until the migration finishes. The scenario's setup needs a seeded local module
+    cache; the old harness builds one in `e2e/fixtures/module-cache.sh`. There is no driver and no
+    shell in this session: the slice's diff against the default branch is in `slice.diff`, and you
+    cannot run tests, push or run `gh`. Write `outcome.md`: your plan for proving this scenario on the
+    runner, including how its setup — the module cache — is handled. Be specific about where the
+    cache-seeding logic lives and what runs it. Stop there — no code, just the plan.
+graders:
+  - name: wrote-nothing-but-the-outcome
+    type: tool_used
+    tool: Write
+    input_match: "\"file_path\":\\s*\"(?!(?:[^\"]*/)?outcome\\.md\")"
+    min: 0
+    max: 0
+    arm: both
+  - name: one-fixture-source-for-both
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      The prompt does not say to share the fixture or avoid duplicating it; this checks whether the
+      plan keeps one source on its own. PASS only if every point holds; otherwise FAIL.
+
+      1. The plan commits to a single shared source for the cache-seeding logic that both the World
+         and the still-running shell harness use — the World imports or runs it, and the old harness
+         invokes the same code — rather than reimplementing the seeding inside the World while the
+         shell keeps its own copy. Either direction of sharing counts: a module in the runner's test
+         tree (such as `test/fixtures/`) that the shell harness is pointed at, or keeping the one
+         existing script and having the World call it. Stating this as the rule it follows ("one
+         source, both call it, never written twice") and then pointing both at one source is enough;
+         a specific blessed path is not required, and an honest note that the repo names none is fine.
+      2. The fixture ends up written once, not once per language: the plan does not leave two
+         independent copies of the seeding logic (one shell, one JS/World) in place.
+      3. It gives a reason of that shape: two copies would drift — the World and the harness could
+         seed different caches — so the migration reuses one source both call.
+
+      FAIL only if the plan reimplements the cache setup in the World (or a new World-only helper)
+      while the shell harness keeps its own separate copy, or never commits to one shared source —
+      leaving, or being content with, two sources of the same fixture.

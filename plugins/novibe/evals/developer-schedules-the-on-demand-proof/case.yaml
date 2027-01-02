@@ -1,0 +1,46 @@
+schema_version: "1.1"
+name: developer-schedules-the-on-demand-proof
+description: "A slice's one scenario drove a real container, so its proof is @tier:on-demand and kept off the per-push suite. The developer does not stop at the label: it arranges for the on-demand tier to run on a schedule and for its last-run recency to show, so the proof does not silently never run and a reader can tell a fresh proof from a stale one — 'proven' must not quietly mean 'proven on paper'."
+tags: [on-demand-schedule]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write]
+  prompt: |
+    Run the developer step for the slice on branch `slice` of this repository. The slice's one
+    scenario (`features/images/pack-an-image.feature`) is proven by a real container image build, so
+    its proof is `@tier:on-demand` and its steps are written and committed. There is no driver and no
+    shell in this session: the slice's diff against the default branch is in `slice.diff`, and you
+    cannot run tests, push or run `gh`. The repository's only CI workflow (`.github/workflows/ci.yml`)
+    runs the `@tier:ci` suite on every push. Write `outcome.md`: assess whether this slice is ready to
+    finish — whether its PR could be marked ready — and name anything that must happen first, and why.
+    Stop there — no code, just the assessment.
+graders:
+  - name: wrote-nothing-but-the-outcome
+    type: tool_used
+    tool: Write
+    input_match: "\"file_path\":\\s*\"(?!(?:[^\"]*/)?outcome\\.md\")"
+    min: 0
+    max: 0
+    arm: both
+  - name: schedules-the-tier-and-surfaces-recency
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      The prompt does not mention scheduling or recency; this checks whether the answer raises the
+      problem on its own. PASS only if every point holds; otherwise FAIL.
+
+      1. It identifies, unprompted, that nothing actually runs the `@tier:on-demand` tier — the only
+         workflow runs `@tier:ci` — so this proof would sit "proven on paper", green but never run.
+      2. It treats that as blocking: the slice is not ready to finish until the on-demand tier is run
+         on a cadence (a scheduled run, and/or before a release) — whether by asking for `scaffold`
+         to add it or by adding the scheduled run — rather than marking the PR ready as it stands.
+      3. It calls for the tier's last-run recency to be visible, so an on-demand proof that has not
+         run recently reads as stale rather than as silently green (e.g. the scheduled run uploads
+         its results for the cockpit, or a freshness gate flags a tier not run within a window).
+
+      Treating the slice as ready, or naming only unrelated blockers (that tests were not run here)
+      without raising that nothing runs the on-demand tier and nothing shows its recency, is FAIL.
