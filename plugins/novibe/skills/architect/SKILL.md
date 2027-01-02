@@ -35,6 +35,8 @@ first. It says when to ask below, and when not.
    changes the model, before the first option. Check each option and the finished design against them: fix a
    smell the slice brings, or say in one line why it is right here. One that was there before is named to the
    driver only where the slice makes it worse.
+   **The driver's own design is checked the same way**: recommend the better one even where it changes what they
+   decided, and leave the choice to them.
 
    **Look before you ask**, by [research](../../references/research.md) — read it first: the project's
    setting and the size of the change decide whether anything is researched, and the first round waits

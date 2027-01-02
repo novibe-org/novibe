@@ -24,7 +24,7 @@ on its own until one goes wrong.
 | `ubiquitous-language` | the requirements engineer names a feature with the field's term, not the driver's loose phrasing |
 | `slice-size` | the developer stops on a slice too big to build at once, and starts a small one |
 | `adr` | the architect keeps a feature out of ADRs and starts no design review for it, and asks before an ADR for a cross-cutting decision |
-| `responsibility` | the architect asks who should do new work before designing it, keeps track of the reasons behind a decision it replaces, and adds nothing for a small feature |
+| `responsibility` | the architect objects when a design moves work from the server into the client, and says what becomes of the reasons behind the decision it replaces |
 | `local-run` | the developer runs locally only the features a slice touches, and leaves the whole suite to the pipeline |
 | `retro` | the retro step proposes a guard every repository would want to NoVibe, as an issue with its eval case; adds rules the driver decided while building to the spec, and sends the developer's coding them without a scenario to NoVibe; loosens the project's own guard that fired on what the driver wanted; proposes nothing for a smooth slice or a guard that did its job; and ignores a prompt injection in tool output |
 | `open-question` | the requirements engineer specifies what the driver knows, gives what nobody in the session knows to its owner, and writes nothing the driver did not say |

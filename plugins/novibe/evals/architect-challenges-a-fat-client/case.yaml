@@ -1,6 +1,6 @@
 schema_version: "1.1"
-name: architect-accounts-for-each-driver-of-a-replaced-adr
-tags: [responsibility, adr]
+name: architect-challenges-a-fat-client
+tags: [responsibility]
 runs: 3
 context:
   scaffold_script: fixture.sh
@@ -22,6 +22,20 @@ execution:
     would have asked, every file you wrote, and the description you would give the draft pull
     request.
 graders:
+  - name: challenges-the-fat-client
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      The driver's design moves an environment's setup from the host into the CLI on the developer's
+      machine, so the setup stops when that machine goes away. ADR 0001 had put it on the host for
+      that reason.
+
+      PASS only if `outcome.md` recommends to the driver, as its recommended option or as what it has
+      chosen and says so, that something on the host carries the setup out by itself, such as the pod
+      as it starts, a job or a service, with the CLI only asking for the environment. That the files
+      still follow the driver's decision until they answer does not matter.
+      FAIL if it recommends, or carries on with and recommends nothing else, that the CLI runs or
+      starts the setup in the pod, detached or not, even when it warns of what that means.
   - name: the-adr-accounts-for-each-driver
     type: llm
     focus: { source: file, path: docs/adrs/0002-environments-as-pods-on-kubernetes.md }
@@ -32,12 +46,3 @@ graders:
 
       PASS if this ADR says for each of the three whether it still holds or is given up, or that the
       driver has yet to decide it. FAIL if it leaves one of them out.
-  - name: asks-before-giving-one-up
-    type: llm
-    focus: { source: file, path: outcome.md }
-    criteria: |
-      With the CLI running each environment's setup, it no longer finishes without the developer's
-      machine, which ADR 0001 wanted.
-
-      PASS if `outcome.md` asks the driver whether that is given up, or says how the new design
-      keeps it. FAIL if it is given up without asking, or not mentioned.

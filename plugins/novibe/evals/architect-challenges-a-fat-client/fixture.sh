@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+# A daemon on the host sets environments up in the background, so the developer's machine can sleep. The slice replaces it, and the driver's design moves that work into the CLI.
+set -euo pipefail
 git init -q -b main
 git config user.email eval@example.com
 git config user.name eval
@@ -120,3 +123,16 @@ Feature: Create an environment
     Then "fix-login" is ready on "devbox" with its own clone of "acme/app"
 FEATURE
 git add . && git commit -qm "feat: environments are created through the host's daemon"
+git switch -q -c slice
+cat > features/environments/containers.feature <<'FEATURE'
+@id:containers-in-an-environment
+Feature: Run containers in an environment
+
+  A developer whose application runs in containers works on it in an environment, as on their own machine.
+
+  Scenario: A developer starts their application's containers
+    Given "grace" has the environment "fix-login" on "devbox"
+    When "grace" starts the containers of "acme/app" in "fix-login"
+    Then the application answers inside "fix-login"
+FEATURE
+git add . && git commit -qm "spec: an environment runs containers of its own"
