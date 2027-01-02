@@ -17,7 +17,7 @@ features=${FEATURES_DIR:-features}
 model=${ARCHITECTURE_DIR:-docs/architecture}
 adrs=${ADRS_DIR:-docs/adrs}
 shallow=$(git rev-parse --git-path shallow)
-# -z, as git quotes and escapes an unusual path otherwise, and bytes, as a path need not be valid UTF-8.
+# One path a line, as it is: -z, as git quotes an unusual one, ? for a line break in it, and bytes, as it need not be UTF-8.
 changed_files() {
   if [ "$2" -eq 2 ]; then
     git show --remerge-diff --no-renames --format= --name-only -z "$1"
@@ -25,7 +25,7 @@ changed_files() {
     git diff-tree --no-commit-id --name-only -z -r "$1"
   else
     git diff-tree --root --no-commit-id --name-only -z -r "$1"
-  fi | LC_ALL=C tr '\0' '\n'
+  fi | LC_ALL=C tr '\n\0' '?\n'
 }
 found=$(mktemp "${TMPDIR:-/tmp}/nvphase.XXXXXX")
 git rev-list "$base"..HEAD | while read -r sha; do
