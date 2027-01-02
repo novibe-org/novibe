@@ -29,17 +29,17 @@ jobs:
           COMMENT_GLOBS: ${{ vars.COMMENT_GLOBS }}
         run: |
           default=refs/remotes/origin/$DEFAULT_BRANCH
-          # The default branch's guards, so a pull request never brings the ones that judge it.
           if ! git cat-file -e "$default:.githooks" 2>/dev/null; then
             echo "::warning title=guards::$DEFAULT_BRANCH has no .githooks yet, so nothing was checked"
             exit 0
           fi
-          guards_dir=$(mktemp -d)
-          git archive "$default" .githooks | tar -x -C "$guards_dir"
-
-          # Nor its .gitattributes, which can hide a file from git diff.
-          mkdir -p .git/info
-          { echo '* !diff !conflict-marker-size'; git show "$default:.gitattributes" 2>/dev/null || true; } >.git/info/attributes
+          # The files here become the default branch's, so a pull request brings neither the guards that judge it
+          # nor the .gitattributes that can hide a file from git diff. Git reads those from the index too.
+          head=$(git rev-parse HEAD)
+          git checkout -q --detach "$default"
+          git reset -q --soft "$head"
+          git read-tree HEAD
+          git ls-files -z -- .gitattributes '**/.gitattributes' | git update-index -z --force-remove --stdin
           git config core.quotePath false
 
           # The guards compare with <remote>/main. An unguessable name, so no tag or folder can pose as it.
@@ -66,15 +66,15 @@ jobs:
           }
 
           is_placeholder() {
-            case "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:].')" in
-              ""|"<"*">"|none|n/a|na|tbd|todo|"?") return 0 ;;
-            esac
+            text=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]*_`.')
+            case "$text" in "<"*">"|–|—) return 0 ;; esac
+            case "$(printf '%s' "$text" | tr -d '[:punct:]')" in ""|none|na|tbd|todo) return 0 ;; esac
             return 1
           }
 
           check_guard() {
             guard=$1
-            script=$guards_dir/.githooks/$2
+            script=.githooks/$2
             if [ ! -e "$script" ]; then
               echo "::notice title=$guard::$DEFAULT_BRANCH does not have the $guard guard, so it was not checked"
               return 0
