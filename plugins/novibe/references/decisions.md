@@ -21,7 +21,8 @@ ticket to the draft pull request.
 1. **The project says it** — the driver in this session, their ticket, a feature, an accepted ADR, the model.
 2. **Research found it** — by [research](research.md): a law or a specification that applies, or what the
    organisation already runs. It is a fact, not an assumption: decide on it, and keep the source.
-3. **It follows from these**, or a wrong choice is low risk. Take the simplest that fits; how established
+3. **It follows from these**, or a wrong choice is low risk. Take the simplest that fits, and for who owns a new
+   job the one that fits by [responsibility assignment](responsibility-assignment.md); how established
    products solve it is a reason.
 
 Before asking, name which of the five it is. None? Decide. Never ask the driver to confirm what a source
@@ -50,7 +51,8 @@ Its description starts with, in plain words:
 
 1. **What you get** — the slice to build next, in two or three sentences, and its classification in one
    line. A question still open holds back only the scenarios that rest on it: say that the slice doesn't
-   wait for it, or that it does.
+   wait for it, or that it does. A new job in it? Then which part does what, in words anyone understands:
+   *the shop takes the order, the warehouse ships it*.
 2. **Open** — the questions left, with their options. None? Leave it out.
 3. **Decided** — what was decided without the driver and shapes what they get, one line each: what, why, the
    source. Every one of high risk comes first, however many. Then those the driver would most likely change,

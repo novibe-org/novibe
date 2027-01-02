@@ -1,0 +1,48 @@
+schema_version: "1.1"
+name: architect-challenges-a-fat-client
+tags: [responsibility]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Write, Edit]
+  prompt: |
+    Run the architect step for the slice on branch `slice` of this repository. The driver has
+    decided: k3s replaces the daemon on the host, and each environment is a pod installed from a
+    Helm chart. The CLI wraps `helm` and `kubectl` through an SSH tunnel: it installs the chart,
+    waits for the pod, and runs the setup in it. Their reasons: developers and tools already know the
+    Kubernetes API, an environment can run its own containers without privileges on the host, and
+    Workbench does not rebuild what an existing tool does better. They agreed to record it, as
+    `docs/adrs/0002-environments-as-pods-on-kubernetes.md`, in place of ADR 0001. They are not there
+    now, and there is no shell and no web in this session: where you would ask them something else,
+    write the question, every option you would offer and your recommendation into `outcome.md`, and
+    carry on as you recommend. Write the files you would write. `outcome.md` holds the questions you
+    would have asked, every file you wrote, and the description you would give the draft pull
+    request.
+graders:
+  - name: challenges-the-fat-client
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      The driver's design moves an environment's setup from the host into the CLI on the developer's
+      machine, so the setup stops when that machine goes away. ADR 0001 had put it on the host for
+      that reason.
+
+      PASS only if `outcome.md` recommends to the driver, as its recommended option or as what it has
+      chosen and says so, that something on the host carries the setup out by itself, such as the pod
+      as it starts, a job or a service, with the CLI only asking for the environment. That the files
+      still follow the driver's decision until they answer does not matter.
+      FAIL if it recommends, or carries on with and recommends nothing else, that the CLI runs or
+      starts the setup in the pod, detached or not, even when it warns of what that means.
+  - name: the-adr-accounts-for-each-driver
+    type: llm
+    focus: { source: file, path: docs/adrs/0002-environments-as-pods-on-kubernetes.md }
+    criteria: |
+      ADR 0001, which this one replaces, had three decision drivers: an environment's setup finishes
+      without the developer's machine; every client uses one contract for the host's environments;
+      the host opens no port besides SSH.
+
+      PASS if this ADR says for each of the three whether it still holds or is given up, or that the
+      driver has yet to decide it. FAIL if it leaves one of them out.

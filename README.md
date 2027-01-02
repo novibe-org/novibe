@@ -73,7 +73,7 @@ the tests proved and the plan; [agentbox](https://github.com/novibe-org/agentbox
 |---|---|
 | **`novibe`** | drives a change end to end — spec → design → tests — one step at a time |
 | **`requirements-engineer`** | researches, decides what a source settles and asks you the rest, until the feature file holds *what* to build |
-| **`architect`** | for a slice that brings a new component, framework or technology: asks you the same way until the C4 model holds the design; an ADR only when it matters |
+| **`architect`** | for a slice that brings a new component, framework or technology, or a job no part owns yet: asks you the same way until the C4 model holds the design and each new job has an owner; an ADR only when it matters |
 | **`developer`** | builds it test-first — red → green — until the spec's scenarios pass |
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
@@ -87,6 +87,10 @@ It runs when you say yes; [one setting](docs/conventions/research.md) starts it 
 
 The `developer` step starts the reviewer agents a slice calls for, in parallel, on your Claude
 subscription, and fixes what they find before the PR goes ready.
+
+| Agent | Reviews, before you are asked about a key decision |
+|---|---|
+| **`design-review`** | a design that needs an ADR, or contradicts or replaces one: by the [architecture smells](plugins/novibe/references/architecture-smells.md), such as a fat client or a shared database, each finding cited by its ID |
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|
