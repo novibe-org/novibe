@@ -1,0 +1,91 @@
+name: guards
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The guards hold, or the PR says why one was overridden
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          FEATURES_DIR: ${{ vars.FEATURES_DIR }}
+          ARCHITECTURE_DIR: ${{ vars.ARCHITECTURE_DIR }}
+          ADRS_DIR: ${{ vars.ADRS_DIR }}
+          COMMENT_BUDGET: ${{ vars.COMMENT_BUDGET }}
+          COMMENT_SHARE: ${{ vars.COMMENT_SHARE }}
+          COMMENT_GLOBS: ${{ vars.COMMENT_GLOBS }}
+        run: |
+          # The default branch's guards, so a pull request never brings the ones that judge it.
+          if ! git cat-file -e "refs/remotes/origin/$DEFAULT_BRANCH:.githooks" 2>/dev/null; then
+            echo "::warning title=guards::$DEFAULT_BRANCH has no .githooks yet, so nothing was checked"
+            exit 0
+          fi
+          guards=$(mktemp -d)
+          git archive "refs/remotes/origin/$DEFAULT_BRANCH" .githooks | tar -x -C "$guards"
+          # The guards compare with <remote>/main; this stand-in is the branch the pull request goes into.
+          git update-ref refs/remotes/pull-request-base/main "refs/remotes/origin/$BASE_REF"
+          base=$(git merge-base refs/remotes/pull-request-base/main HEAD)
+
+          override_reason() {
+            printf '%s\n' "$PR_BODY" | tr -d '\r' | awk -v guard="$1" '
+              tolower($0) ~ /^[[:space:]>*_-]*guard override:/ {
+                sub(/^[^:]*:[*_`[:space:]]*/, "")
+                name = $0
+                sub(/[^a-zA-Z0-9_-].*$/, "", name)
+                if (tolower(name) != guard) next
+                print substr($0, length(name) + 1)
+                exit
+              }' | sed -E 's/^([[:space:]:*_`-]|–|—)+//; s/[[:space:]]+$//'
+          }
+
+          failed=0
+          check() {
+            guard=$1
+            script=$guards/.githooks/$2
+            if [ ! -x "$script" ]; then
+              echo "$guard: not installed"
+              return
+            fi
+            if found=$("$script" pull-request-base </dev/null 2>&1); then
+              echo "$guard: holds"
+              return
+            fi
+            echo "$guard: broken"
+            printf '%s\n' "$found" | sed 's/^/  | /'
+            if [ "$guard" = security ]; then
+              echo "::error title=security::A credential file is in this pull request. This guard has no override."
+              failed=1
+              return
+            fi
+            reason=$(override_reason "$guard")
+            case "$reason" in *"<"*">"*) reason= ;; esac
+            case "$(printf '%s' "$reason" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:].')" in
+              ""|none|n/a|na|tbd|todo|-|"?")
+                echo "::error title=$guard::The $guard guard is broken; the log says where. Fix it, or add a line of its own to the PR description: Guard override: $guard — <why>"
+                failed=1 ;;
+              *)
+                echo "::warning title=$guard overridden::$(printf '%s' "$reason" | sed 's/%/%25/g')"
+                printf -- '- **%s** overridden: %s\n' "$guard" "$reason" >>"$GITHUB_STEP_SUMMARY" ;;
+            esac
+          }
+
+          check code pre-push.d/code.sh
+          check phases pre-push.d/phases.sh
+          # The pre-commit guards read what is staged: stage all the pull request changes.
+          git reset -q --soft "$base"
+          check conflict pre-commit.d/conflict.sh
+          check security pre-commit.d/security.sh
+          exit $failed

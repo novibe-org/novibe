@@ -67,6 +67,7 @@ for file in $(cd "$release" && find .githooks -type f | sort); do
 done
 place .gherkin-lintrc
 place .madrlintrc.json
+place .github/workflows/guards.yml
 place .github/workflows/security-audit.yml
 place .github/workflows/architecture-diff.yml
 if ! grep -qs 'name: *test-results' .github/workflows/ci.yml; then
