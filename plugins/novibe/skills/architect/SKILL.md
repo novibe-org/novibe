@@ -21,7 +21,8 @@ first. It says when to ask below, and when not.
    deployment. Touch only the layers the slice changes, and say in one line which stay as they
    are. A runtime view only when the order of the steps can be read neither from the relations nor
    from a scenario — a sequence a scenario pins needs none. Ask what is open in rounds, each question with your
-   recommendation; write each answer into the model before the next round.
+   recommendation; write each answer into the model before the next round. A question an ADR hangs on waits for
+   its design review, step 3.
 
    **Each new job gets its owner first** — work that no part does today: read
    [responsibility assignment](../../references/responsibility-assignment.md), and settle who decides, who
@@ -67,13 +68,15 @@ first. It says when to ask below, and when not.
    the old ADR: *still holds*, and what keeps it, or *given up*, and why. Check each against the new design,
    never by its wording alone. The driver agrees to each one given up, as a question of its own; until then the
    line says *open*.
-4. **Design review** — risk or size high by the [classification](../../references/classification.md)? Before
-   the driver is asked to agree, start the **`design-review`** agent with the spec, the files of the design,
-   the classification, what the driver decided and the questions still open with their options, without your
-   arguments for the design. Work in what holds, and take the rest to the driver only where it is theirs to
-   decide; a finding never overrules them. Once, not again after the corrections. No such agent in this session, or
-   `NOT RUN`? Say so in the pull request, and go on.
-5. **Push** — once no question is open that someone in the session could decide: commit as `arch: …` to the
+
+   **A key decision is reviewed before the driver is asked about it** — key is only what this step would record: an
+   ADR you write or recommend, or a design that contradicts or replaces an accepted one. Start the
+   **`design-review`** agent once, for all of them together, with the spec, the files of the design, what the
+   driver decided and the open questions with their options, without your arguments. Work in what holds, and
+   put what is the driver's to decide into the questions; a finding never overrules them. No ADR? No review,
+   however high the risk or size. No such agent in this session, or `NOT RUN`? Say so in the pull request, and
+   go on.
+4. **Push** — once no question is open that someone in the session could decide: commit as `arch: …` to the
    slice's branch, push what [decisions](../../references/decisions.md) lets out, and add what was decided to the draft pull request's description.
 
 ## Rules for the model

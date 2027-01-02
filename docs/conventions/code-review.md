@@ -12,9 +12,9 @@ each in a context of its own, not the one that wrote the code:
   [Clean Code](../../plugins/novibe/references/clean-code.md)'s heuristics, the same the developer
   refactors by, each finding cited by its ID
 
-The design is reviewed earlier, in the `architect` step and before the driver agrees to it:
-[`design-review`](../../plugins/novibe/agents/design-review.md) challenges the design of a change with
-high risk or size. Whether the code then follows it is `architecture-review`'s.
+A key decision, one that needs an ADR or contradicts or replaces one, is reviewed earlier, in the `architect`
+step before the driver is asked about it: [`design-review`](../../plugins/novibe/agents/design-review.md)
+challenges the design. No ADR, no design review. Whether the code then follows it is `architecture-review`'s.
 
 The reviewers only report. Which ones a slice's code calls for, and how their findings are fixed and
 posted on the pull request, are steps 6 and 7 of the

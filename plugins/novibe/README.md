@@ -56,9 +56,9 @@ the standards and laws that apply and compares how others solved it. What that
 settles is decided and listed in the draft pull request with its source; you are asked only the rest.
 It runs when you say yes; `research: automatic` or `off` in `.novibe.yml` starts it unasked, or turns it off.
 
-| Agent | Reviews, before you agree to the design |
+| Agent | Reviews, before you are asked about a key decision |
 |---|---|
-| **`design-review`** | the design of a change with high risk or size: whether each job sits in the part that should own it, which option is missing, and what is bigger than it needs to be |
+| **`design-review`** | a design that needs an ADR, or contradicts or replaces one: whether each job sits in the part that should own it, which option is missing, and what is bigger than it needs to be |
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|

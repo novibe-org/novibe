@@ -88,9 +88,9 @@ It runs when you say yes; [one setting](docs/conventions/research.md) starts it 
 The `developer` step starts the reviewer agents a slice calls for, in parallel, on your Claude
 subscription, and fixes what they find before the PR goes ready.
 
-| Agent | Reviews, before you agree to the design |
+| Agent | Reviews, before you are asked about a key decision |
 |---|---|
-| **`design-review`** | the design of a change with high risk or size: whether each job sits in the part that should own it, which option is missing, and what is bigger than it needs to be |
+| **`design-review`** | a design that needs an ADR, or contradicts or replaces one: whether each job sits in the part that should own it, which option is missing, and what is bigger than it needs to be |
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|
