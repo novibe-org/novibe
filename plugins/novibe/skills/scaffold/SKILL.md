@@ -55,7 +55,8 @@ converts, is said so in the proposal.
    (changed in this repository) — show the driver the diff and ask which stays; an entry hook
    that differs only by a guard of the repository's own keeps it by moving that guard into
    `pre-commit.d/` or `pre-push.d/`, where the hook runs it. A line `ignored`
-   names a file git would never commit: unignore it in `.gitignore`, or it is lost. A hook
+   names a file git would never commit: unignore it in `.gitignore`, or it is lost. A line
+   `missing` names one the script cannot write, as it depends on the language: write it in step 5. A hook
    manager already in use? It keeps running the hooks: call the guards from it, as
    [the conventions](https://github.com/novibe-org/novibe/blob/main/docs/conventions/README.md#adopting)
    say, and drop the `SessionStart` hook from `.claude/settings.json`. Write the driver's
@@ -75,11 +76,24 @@ converts, is said so in the proposal.
 7. **Push and open the pull request** — commit by concern (`build: …`, and a formatter's rewrite of
    existing code as `style: …` on its own), push, `gh pr create --draft`. Dependencies and CI cross
    a trust boundary: start the `security-review` agent, fix what it confirms, and record it in the
-   description as `Security audit: <what it found>`. List each check with its proof, then
+   description as `Security audit: <what it found>`.
+
+   **Prove that the results arrive**, once the pull request's run is done: `gh run download <run>
+   -n test-results -D <new directory>` brings a `messages.ndjson` with a `testCaseFinished` for each
+   scenario that ran; with no scenario yet, say that the first slice has to prove it. Tests split over several jobs upload
+   a part each, and a last job, which runs when tests fail too, joins the parts into `test-results`.
+
+   **May this session push workflow files?** A GitHub App without that permission is refused. Then
+   give the driver the commands that add them to the branch as soon as the pull request is open, and
+   say in its description that they are missing. It stays a draft until they are in and the results
+   have arrived.
+
+   List each check with its proof, then
    `gh pr ready`. The driver merges.
 
 ## Done when
 
 Every check the driver agreed is installed, has been seen red on its seeded fault and runs green on
-the repository, nothing the repository used before was replaced unasked, and the pull request is
+the repository, a run on GitHub has left the artifact `test-results` if there are scenarios,
+nothing the repository used before was replaced unasked, and the pull request is
 ready.

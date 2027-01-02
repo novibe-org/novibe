@@ -68,6 +68,9 @@ place .gherkin-lintrc
 place .madrlintrc.json
 place .github/workflows/security-audit.yml
 place .github/workflows/architecture-diff.yml
+if ! grep -qs 'name: *test-results' .github/workflows/ci.yml; then
+  echo "missing .github/workflows/ci.yml: write it, so that each run uploads the scenarios' results as the artifact test-results"
+fi
 place .claude/settings.json
 place .novibe.yml
 git config core.hooksPath .githooks
