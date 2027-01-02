@@ -54,6 +54,8 @@ slice; the first slice builds it.
 7. **Push and mark the PR ready** — `gh pr ready`, or `gh pr create` if there is none — its
    description tied to the scenarios it satisfies, and the security decision on a line of its
    own: `Security audit: <the boundary — what it found>` or `Security audit: none — <why>`.
+   A guard overridden for a push is red again on GitHub: say why, on a line of its own,
+   `Guard override: <guard> — <why>`, and only for an override the driver agreed to.
    Reviewed? Post one comment listing every finding — reviewer, severity, `file:line`, and fixed
    in which commit or open and why — and edit that comment, never add another, when the slice
    is reviewed again.

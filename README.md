@@ -198,8 +198,12 @@ each one. Or adopt them by hand, copying from where each file already lives, at 
 | [`.gherkin-lintrc`](.gherkin-lintrc) | the feature-file lint |
 | [`.madrlintrc.json`](.madrlintrc.json) | the ADR lint |
 | [`.claude/settings.json`](.claude/settings.json) | the hook that turns the guards on, and the plugin |
+| [`.github/workflows/guards.yml`](.github/workflows/guards.yml) | the check that the guards held on each PR, also when the hooks were skipped, or that its description says why one was overridden — make it a required check |
 | [`.github/workflows/security-audit.yml`](.github/workflows/security-audit.yml) | the check that a ready PR records its security audit decision — make it a required check |
 | [`.github/workflows/architecture-diff.yml`](.github/workflows/architecture-diff.yml) | a comment on each PR with the views it changed in the architecture model |
+
+Hooks can be skipped, so `guards.yml` runs those that need only the repository
+[again on GitHub](docs/conventions/README.md#on-github).
 
 [`docs/conventions/`](docs/conventions/) says what each rule is for.
 

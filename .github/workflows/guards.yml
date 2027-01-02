@@ -1,0 +1,109 @@
+name: guards
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The guards hold, or the PR says why one was overridden
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          FEATURES_DIR: ${{ vars.FEATURES_DIR }}
+          ARCHITECTURE_DIR: ${{ vars.ARCHITECTURE_DIR }}
+          ADRS_DIR: ${{ vars.ADRS_DIR }}
+          COMMENT_BUDGET: ${{ vars.COMMENT_BUDGET }}
+          COMMENT_SHARE: ${{ vars.COMMENT_SHARE }}
+          COMMENT_GLOBS: ${{ vars.COMMENT_GLOBS }}
+        run: |
+          default=refs/remotes/origin/$DEFAULT_BRANCH
+          if ! git cat-file -e "$default:.githooks" 2>/dev/null; then
+            echo "::warning title=guards::$DEFAULT_BRANCH has no .githooks yet, so nothing was checked"
+            exit 0
+          fi
+          # The files here become the default branch's, so a pull request brings neither the guards that judge it
+          # nor the .gitattributes that can hide a file from git diff. Git reads those from the index too.
+          head=$(git rev-parse HEAD)
+          git checkout -q --detach "$default"
+          git reset -q --soft "$head"
+          git read-tree HEAD
+          git ls-files -z -- .gitattributes '**/.gitattributes' | git update-index -z --force-remove --stdin
+          git config core.quotePath false
+
+          # The guards compare with <remote>/main. An unguessable name, so no tag or folder can pose as it.
+          token=$(openssl rand -hex 16)
+          remote=base-$token
+          git update-ref "refs/remotes/$remote/main" "refs/remotes/origin/$BASE_REF"
+          git symbolic-ref "refs/remotes/$remote/HEAD" "refs/remotes/$remote/main"
+          base=$(git merge-base "refs/remotes/$remote/main" HEAD)
+
+          description=$(printf '%s\n' "$PR_BODY" | tr -d '\r' | awk '
+            { text = text $0 "\n" }
+            END {
+              while (start = index(text, "<!--")) {
+                rest = substr(text, start + 4)
+                end = index(rest, "-->")
+                text = substr(text, 1, start - 1) (end ? substr(rest, end + 3) : "")
+              }
+              printf "%s", text
+            }')
+
+          override_reason() {
+            printf '%s\n' "$description" | sed -nE "s/^[[:space:]>*_-]*guard override:[*_\`[:space:]]*$1[*_\`[:space:]]*(:|-|–|—)+[[:space:]]*(.*)/\2/Ip" |
+              sed -E 's/[[:space:]]+$//; q'
+          }
+
+          is_placeholder() {
+            text=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]*_`.')
+            case "$text" in "<"*">"|–|—) return 0 ;; esac
+            case "$(printf '%s' "$text" | tr -d '[:punct:]')" in ""|none|na|tbd|todo) return 0 ;; esac
+            return 1
+          }
+
+          check_guard() {
+            guard=$1
+            script=.githooks/$2
+            if [ ! -e "$script" ]; then
+              echo "::notice title=$guard::$DEFAULT_BRANCH does not have the $guard guard, so it was not checked"
+              return 0
+            fi
+            if found=$("$script" "$remote" </dev/null 2>&1); then
+              echo "$guard: holds"
+              return 0
+            fi
+            echo "$guard: refuses"
+            # What a guard prints quotes the pull request, so none of it may run as a workflow command.
+            printf '::stop-commands::%s\n%s\n::%s::\n' "$token" "$found" "$token"
+            if [ "$guard" = security ]; then
+              echo "::error title=security::The security guard refuses this pull request; the log says why. It takes no override."
+              return 1
+            fi
+            reason=$(override_reason "$guard")
+            if is_placeholder "$reason"; then
+              echo "::error title=$guard::The $guard guard refuses this pull request; the log says where. Fix it, or add a line of its own to the description: Guard override: $guard — <why>"
+              return 1
+            fi
+            echo "::warning title=$guard overridden::${reason//%/%25}"
+            echo "- **$guard** overridden: $reason" >>"$GITHUB_STEP_SUMMARY"
+          }
+
+          failed=0
+          check_guard code pre-push.d/code.sh || failed=1
+          check_guard phases pre-push.d/phases.sh || failed=1
+          # The pre-commit guards read what is staged: stage the whole pull request. This moves HEAD, so it comes last.
+          git reset -q --soft "$base"
+          check_guard conflict pre-commit.d/conflict.sh || failed=1
+          check_guard security pre-commit.d/security.sh || failed=1
+          exit $failed

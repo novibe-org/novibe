@@ -48,7 +48,7 @@ converts, is said so in the proposal.
 3. **Give it a branch** — on the default branch? Switch to `scaffold`.
 4. **Install the base** — run `${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.sh` at the repository root.
    It takes the guard rails from the plugin's release (`.githooks/`, the Gherkin and MADR lint
-   rules, the security audit check, the architecture diff that comments on each pull request
+   rules, the check that runs the guards again on GitHub, the security audit check, the architecture diff that comments on each pull request
    with the views it changed, `.claude/settings.json` pinned to that release,
    `.novibe.yml`). The hooks run from the default branch, so they turn on in the first session
    after the pull request is merged: say so to the driver. Each line says what it did with a file: `added`, `kept`
@@ -92,9 +92,24 @@ converts, is said so in the proposal.
    List each check with its proof, then
    `gh pr ready`. The driver merges.
 
+8. **Tell the driver which checks to make required** — until they are, a red pull request can still be
+   merged. It is a repository setting, so it is theirs: never change it yourself. Read what is required
+   already, `gh api repos/<owner>/<repo>/rules/branches/<default branch>`, and the checks that ran on the
+   pull request, `gh pr checks`, then name each one missing, by the name GitHub shows:
+   - `guards` — the guards held, or the description says why one was overridden
+   - `recorded` — the security audit decision is in the description
+   - each job of `ci.yml`, the one that runs the scenarios first
+   - never `architecture-diff`, nor any other workflow with a `paths:` filter: where it does not run, a
+     required check waits for ever
+
+   How: *Settings → Rules → Rulesets*, a branch ruleset for the default branch, set to *Active*, with
+   *Require status checks to pass* and each check added with *GitHub Actions* as its source. GitHub offers
+   only a check that passed in this repository within the last seven days. A pull request opened before a
+   workflow was merged needs the default branch merged into it, or its check never arrives.
+
 ## Done when
 
 Every check the driver agreed is installed, has been seen red on its seeded fault and runs green on
 the repository, a run on GitHub has left the artifact `test-results` if there are scenarios,
-nothing the repository used before was replaced unasked, and the pull request is
-ready.
+nothing the repository used before was replaced unasked, the pull request is
+ready, and the driver knows which checks to make required, and how.
