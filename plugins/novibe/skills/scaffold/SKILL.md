@@ -28,7 +28,7 @@ write neither Cucumber Messages nor Cucumber JSON, which
 converts, is said so in the proposal.
 
 1. **Detect** — the language from its manifests (`package.json` and `tsconfig.json` mean
-   TypeScript), the package manager from the lockfile, and the tools already in use: linter,
+   TypeScript, `go.mod` Go, `Cargo.toml` Rust), the package manager from the lockfile, and the tools already in use: linter,
    formatter, type checker, BDD runner, CI, hook manager (husky, lefthook), and the NoVibe files
    (`.novibe.yml`, `.githooks/`). Its profile is in `references/languages/<language>.md`; none for
    this language? The base below only, and say so.
