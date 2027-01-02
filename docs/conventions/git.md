@@ -7,6 +7,15 @@ reviewed. Never commit to `main`, however small the change — that is where the
 **Never force-push a branch under review.** Follow-ups are fresh commits, or the driver loses
 the diff of what changed since they last looked. Squashing is their call at merge.
 
+## What `pre-commit` refuses
+
+**A merge conflict marker** — a line `<<<<<<< `, `=======` or `>>>>>>> ` the commit adds. A merge
+finished in a hurry commits one, and nothing else stops it: it is valid text to every linter, and
+in a skill or a prompt it is read as an instruction. The check is git's own
+(`git diff --cached --check`), so it reads only the lines the commit adds, and a file whose
+content really carries such a line raises its `conflict-marker-size` in `.gitattributes`. Override
+with `ALLOW_CONFLICT=1`.
+
 ## What `pre-push` refuses
 
 - **A push to a branch whose pull request is already merged or closed.** Drivers merge fast and

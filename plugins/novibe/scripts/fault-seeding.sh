@@ -7,13 +7,16 @@ tree=$(mktemp -d "${TMPDIR:-/tmp}/novibe.XXXXXX")
 rmdir "$tree"
 git worktree add -q --detach "$tree" HEAD
 [ -d node_modules ] && ln -s "$repo/node_modules" "$tree/node_modules"
+default=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null) && default=${default#origin/}
+[ -n "$default" ] || default=main
 fake_base=
-if ! git rev-parse -q --verify refs/remotes/origin/main >/dev/null; then
-  git update-ref refs/remotes/origin/main HEAD
+if ! git rev-parse -q --verify "refs/remotes/origin/$default" >/dev/null; then
+  git update-ref "refs/remotes/origin/$default" HEAD
   fake_base=1
+  echo "note: there is no origin/$default yet; the code and phases guards are proven on a stand-in, and skip every push, saying so, until there is one"
 fi
 branch=novibe-proof-$$
-trap 'cd "$repo"; git worktree remove --force "$tree"; git branch -q -D "$branch" 2>/dev/null; [ -n "$fake_base" ] && git update-ref -d refs/remotes/origin/main' EXIT
+trap 'cd "$repo"; git worktree remove --force "$tree"; git branch -q -D "$branch" 2>/dev/null; [ -n "$fake_base" ] && git update-ref -d "refs/remotes/origin/$default"' EXIT
 cd "$tree"
 failed=0
 

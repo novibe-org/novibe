@@ -1,6 +1,11 @@
 #!/bin/sh
 branch=$(git symbolic-ref --short HEAD 2>/dev/null) || exit 0
-[ "$branch" = "main" ] && exit 0
+# The default branch is the remote's, not always main.
+remote=${1:-origin}
+default=$(git symbolic-ref -q --short "refs/remotes/$remote/HEAD" 2>/dev/null) && default=${default#"$remote/"}
+[ -n "$default" ] || default=$(git ls-remote --symref "$remote" HEAD 2>/dev/null | sed -n 's#^ref: refs/heads/\(.*\)	HEAD$#\1#p')
+[ -n "$default" ] || default=main
+[ "$branch" = "$default" ] && exit 0
 command -v gh >/dev/null 2>&1 || exit 0
 [ -t 0 ] || refs=$(cat)
 state=$(gh pr view "$branch" --json state -q .state 2>/dev/null)
@@ -10,7 +15,7 @@ if [ "${ALLOW_ORPHANED:-}" != "1" ]; then
   case "$state" in
     MERGED|CLOSED)
       echo "pre-push: the PR for '$branch' is already $state — this push would orphan commits." >&2
-      echo "pre-push: branch off fresh main instead, or override: ALLOW_ORPHANED=1 git push" >&2
+      echo "pre-push: branch off a fresh $default instead, or override: ALLOW_ORPHANED=1 git push" >&2
       exit 1
       ;;
   esac
@@ -36,14 +41,14 @@ if [ "${ALLOW_STACKED:-}" != "1" ]; then
   stacked=$(gh pr list --state open --limit 200 --json headRefName,headRefOid,isCrossRepository \
               -q '.[] | select(.isCrossRepository == false) | "\(.headRefName) \(.headRefOid)"' 2>/dev/null |
             while read -r other oid; do
-              { [ "$other" = "main" ] || [ "$other" = "$branch" ]; } && continue
+              { [ "$other" = "$default" ] || [ "$other" = "$branch" ]; } && continue
               git merge-base --is-ancestor "$oid" HEAD 2>/dev/null && { echo "$other"; break; }
             done)
   if [ -n "$stacked" ]; then
     echo "pre-push: '$branch' contains every commit of '$stacked', whose pull request is open." >&2
     echo "pre-push: this branch's pull request would review that work as well as its own, and" >&2
     echo "pre-push: landing this one lands it first." >&2
-    echo "pre-push: branch again from origin/main, or override: ALLOW_STACKED=1 git push" >&2
+    echo "pre-push: branch again from $remote/$default, or override: ALLOW_STACKED=1 git push" >&2
     exit 1
   fi
 fi

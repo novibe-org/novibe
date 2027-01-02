@@ -47,13 +47,16 @@ place() {
     mkdir -p "$(dirname "$1")"
     cp -p "$release/$1" "$1"
     echo "added $1"
-  elif cmp -s "$release/$1" "$1"; then
+  elif cmp -s "$release/$1" "$1" || [ "$1" = .novibe.yml ]; then
     echo "kept $1"
   elif [ -e "$previous/$1" ] && cmp -s "$previous/$1" "$1"; then
     cp -p "$release/$1" "$1"
     echo "updated $1"
   else
     echo "differs $1"
+  fi
+  if git check-ignore -q "$1"; then
+    echo "ignored $1: git ignores it, so it would never be committed; \`git check-ignore -v $1\` names the rule, and !$1 in .gitignore unignores it"
   fi
 }
 

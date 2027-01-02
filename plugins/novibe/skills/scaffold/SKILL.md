@@ -16,6 +16,17 @@ on a fault seeded on purpose, the one it exists to catch, and green on the repos
 **What is already there stays** — a linter, formatter, runner or hook manager the repository
 uses is kept and wired in, never replaced unasked. Replacing one is the driver's call.
 
+**Every run keeps its results** — the record of which scenarios the commit passed, readable by
+any tool that reads [Cucumber Messages](https://github.com/cucumber/messages), the
+[cockpit](https://github.com/novibe-org/cockpit#-connect-a-repository) among them. The BDD runner
+writes them as Cucumber Messages to `test/results/messages.ndjson`, ignored by git; the profile
+says how. `.github/workflows/ci.yml` runs on every push to the default branch and on pull
+requests, and uploads that file as the artifact `test-results` with `actions/upload-artifact`,
+`if: always()`: a run whose tests fail is the one whose results matter most. A runner that can
+write neither Cucumber Messages nor Cucumber JSON, which
+[`@cucumber/json-to-messages`](https://www.npmjs.com/package/@cucumber/json-to-messages)
+converts, is said so in the proposal.
+
 1. **Detect** — the language from its manifests (`package.json` and `tsconfig.json` mean
    TypeScript, `go.mod` Go, `Cargo.toml` Rust), the package manager from the lockfile, and the tools already in use: linter,
    formatter, type checker, BDD runner, CI, hook manager (husky, lefthook), and the NoVibe files
@@ -26,6 +37,14 @@ uses is kept and wired in, never replaced unasked. Replacing one is the driver's
    session? Number the questions and put your recommendation under each. Ask separately for each
    change that makes the code as it is fail, and say how much: strict types that raise 140 errors,
    a formatter that rewrites 60 files.
+
+   **Ask where work for later goes**, unless `.novibe.yml` already sets `issue_tracker`, by the
+   [issue tracker](../../references/issue-tracker.md): tickets in GitHub Issues, tickets in another
+   tracker (which, and which project), or `@backlog` scenarios in the feature files. Recommend
+   tickets for a project without `@backlog` scenarios; one that has them works that way already, so
+   recommend keeping it, and say how many there are. In the same round ask what happens to those
+   scenarios if they choose tickets: stay until each is picked up *(Recommended)*, or all move into
+   tickets now.
 3. **Give it a branch** — on the default branch? Switch to `scaffold`.
 4. **Install the base** — run `${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.sh` at the repository root.
    It takes the guard rails from the plugin's release (`.githooks/`, the Gherkin and MADR lint
@@ -33,10 +52,15 @@ uses is kept and wired in, never replaced unasked. Replacing one is the driver's
    with the views it changed, `.claude/settings.json` pinned to that release,
    `.novibe.yml`) and turns the hooks on. Each line says what it did with a file: `added`, `kept`
    (the same already), `updated` (unchanged since an older release, now replaced), or `differs`
-   (changed in this repository) — show the driver the diff and ask which stays. A hook
+   (changed in this repository) — show the driver the diff and ask which stays; an entry hook
+   that differs only by a guard of the repository's own keeps it by moving that guard into
+   `pre-commit.d/` or `pre-push.d/`, where the hook runs it. A line `ignored`
+   names a file git would never commit: unignore it in `.gitignore`, or it is lost. A hook
    manager already in use? It keeps running the hooks: call the guards from it, as
    [the conventions](https://github.com/novibe-org/novibe/blob/main/docs/conventions/README.md#adopting)
-   say, and drop the `SessionStart` hook from `.claude/settings.json`.
+   say, and drop the `SessionStart` hook from `.claude/settings.json`. Write the driver's
+   answer on work for later into `.novibe.yml`, `issue_tracker: none` for `@backlog` scenarios, so
+   the next update doesn't ask again; the script never replaces that file. No answer? Leave it unset.
 5. **Install the profile** — as its reference says, with what the driver agreed. The guards need
    their tools in the project: the profile names them.
 6. **Seed faults** — a check wired wrong stays green on everything, so each must first fail on a
@@ -44,8 +68,9 @@ uses is kept and wired in, never replaced unasked. Replacing one is the driver's
    `${CLAUDE_PLUGIN_ROOT}/scripts/fault-seeding.sh`, which seeds each guard's fault in a throwaway
    worktree and prints `red <guard>` for each that refused it. The git guard asks GitHub through
    `gh` and skips every push without it: install it and `gh auth login`. Then seed each of the
-   profile's faults, run its check, see it fail, and remove the fault. Then every check runs green
-   on the repository. A check that stays green on its seeded fault is wired wrong: fix it, never
+   profile's faults, run its check, see it fail, and remove the fault; the BDD runner's fault must
+   also show in `test/results/messages.ndjson`, as a `testStepFinished` with the status
+   `UNDEFINED`. Then every check runs green on the repository. A check that stays green on its seeded fault is wired wrong: fix it, never
    report it done.
 7. **Push and open the pull request** — commit by concern (`build: …`, and a formatter's rewrite of
    existing code as `style: …` on its own), push, `gh pr create --draft`. Dependencies and CI cross

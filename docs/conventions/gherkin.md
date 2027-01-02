@@ -19,7 +19,7 @@ accident:
 | | |
 |---|---|
 | `@id:<key>` | identity, required on every feature — the planning tool's ticket, or a slug without one; a scenario planned on its own may carry its own |
-| `@backlog` | not built yet: future by declaration, not by absence |
+| `@backlog` | not built yet: future by declaration, not by absence; a project that names an `issue_tracker` in `.novibe.yml` writes a ticket instead |
 | `@long-running` | slow enough to want excluding from the inner loop deliberately |
 
 Add to `allowed-tags` what your project actually needs — where a rule came from, who owns it,

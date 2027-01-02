@@ -1,7 +1,15 @@
 #!/bin/sh
 [ "${ALLOW_PHASE:-}" = "1" ] && exit 0
-[ "$(git symbolic-ref --short HEAD 2>/dev/null)" = "main" ] && exit 0
-base=$(git merge-base origin/main HEAD 2>/dev/null) || exit 0
+# The default branch is the remote's, not always main.
+remote=${1:-origin}
+default=$(git symbolic-ref -q --short "refs/remotes/$remote/HEAD" 2>/dev/null) && default=${default#"$remote/"}
+[ -n "$default" ] || default=$(git ls-remote --symref "$remote" HEAD 2>/dev/null | sed -n 's#^ref: refs/heads/\(.*\)	HEAD$#\1#p')
+[ -n "$default" ] || default=main
+[ "$(git symbolic-ref --short HEAD 2>/dev/null)" = "$default" ] && exit 0
+base=$(git merge-base "$remote/$default" HEAD 2>/dev/null) || {
+  echo "pre-push: no $remote/$default to compare with, so the phases are not checked." >&2
+  exit 0
+}
 
 # A spec: commit touches only the spec, an arch: commit only the model and ADRs, any other neither.
 # A merge is held to the same rule for what its conflict resolution changed.
@@ -10,7 +18,8 @@ model=${ARCHITECTURE_DIR:-docs/architecture}
 adrs=${ADRS_DIR:-docs/adrs}
 found=$(mktemp "${TMPDIR:-/tmp}/nvphase.XXXXXX")
 git rev-list "$base"..HEAD | while read -r sha; do
-  case "$(git log -1 --format=%s "$sha")" in
+  # A repository that puts the ticket first keeps it: "PROJ-12: spec: …", "[PROJ-12] spec: …".
+  case "$(git log -1 --format=%s "$sha" | sed -E 's/^(\[?[A-Z][A-Z0-9_]*-[0-9]+\]?[:,]?[[:space:]]*)+//')" in
     spec:*|spec\(*) phase=spec ;;
     arch:*|arch\(*) phase=arch ;;
     *) phase=code ;;

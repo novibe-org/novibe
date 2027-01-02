@@ -9,6 +9,9 @@ and each by its own step — so a commit says which one it is, and touches nothi
 | `arch: …` | `docs/architecture/` and `docs/adrs/` |
 | anything else | everything except those |
 
+A repository that puts the ticket first keeps it: `PROJ-12: spec: …` and `[PROJ-12] spec: …` are
+`spec:` commits too.
+
 A requirement that turns out wrong while building is fixed, not worked around: it becomes its own
 `spec:` commit, where the driver sees it.
 
