@@ -1,11 +1,12 @@
 #!/bin/sh
-staged=$(git diff --cached --name-only --diff-filter=ACMRT)
+# -z, as git quotes and escapes an unusual path otherwise, and bytes, as a path need not be valid UTF-8.
+staged=$(git diff --cached --name-only -z --diff-filter=ACMRT | LC_ALL=C tr '\0' '\n')
 [ -z "$staged" ] && exit 0
 
 # Refuse to stage a credential file, by path rather than by content.
 credentials=$(printf '%s\n' "$staged" \
-  | grep -Ev '(\.|^|/)(example|sample|template)(\.[^/]+)?$' \
-  | grep -E '(^|/)(secrets?(\.[^/]+)*\.ya?ml|\.env(\..+)?|\.dev\.vars(\..+)?|[^/]+\.secret(\..+)?)$' || true)
+  | LC_ALL=C grep -Ev '(\.|^|/)(example|sample|template)(\.[^/]+)?$' \
+  | LC_ALL=C grep -E '(^|/)(secrets?(\.[^/]+)*\.ya?ml|\.env(\..+)?|\.dev\.vars(\..+)?|[^/]+\.secret(\..+)?)$' || true)
 
 if [ -n "$credentials" ]; then
   echo "pre-commit: refusing to stage credential files:" >&2

@@ -16,6 +16,17 @@ base=$(git merge-base "$remote/$default" HEAD 2>/dev/null) || {
 features=${FEATURES_DIR:-features}
 model=${ARCHITECTURE_DIR:-docs/architecture}
 adrs=${ADRS_DIR:-docs/adrs}
+changed_files() {
+  commits=$(git rev-list --parents -n 1 "$1" | wc -w)
+  # -z, as git quotes and escapes an unusual path otherwise.
+  if [ "$commits" -gt 3 ]; then
+    git diff-tree -c --no-commit-id --name-only -z -r "$1"
+  elif [ "$commits" -eq 3 ]; then
+    git show --remerge-diff --format= --name-only -z "$1"
+  else
+    git diff-tree --root --no-commit-id --name-only -z -r "$1"
+  fi
+}
 found=$(mktemp "${TMPDIR:-/tmp}/nvphase.XXXXXX")
 git rev-list "$base"..HEAD | while read -r sha; do
   # A repository that puts the ticket first keeps it: "PROJ-12: spec: …", "[PROJ-12] spec: …".
@@ -24,11 +35,7 @@ git rev-list "$base"..HEAD | while read -r sha; do
     arch:*|arch\(*) phase=arch ;;
     *) phase=code ;;
   esac
-  if [ "$(git rev-list --parents -n 1 "$sha" | wc -w)" -gt 2 ]; then
-    files=$(git show --remerge-diff --format= --name-only "$sha")
-  else
-    files=$(git diff-tree --no-commit-id --name-only -r "$sha")
-  fi
+  files=$(changed_files "$sha" | LC_ALL=C tr '\0' '\n')
   printf '%s\n' "$files" | while IFS= read -r file; do
     [ -n "$file" ] || continue
     case "$file" in
