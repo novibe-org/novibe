@@ -10,7 +10,7 @@ what NoVibe needs on top is written below, with its reason.
 | Formatter | `gofmt`; [`goimports`](https://pkg.go.dev/golang.org/x/tools/cmd/goimports) if the repository uses it | — | — |
 | Type checker | the compiler and [`go vet`](https://pkg.go.dev/cmd/vet) | — | — |
 | Guards | `@novibe-org/gherkin-lint-plus`, `likec4`, `madr-lint@0.4.2` | — | — |
-| CI | GitHub Actions: lint, vet, scenarios | [setup-go](https://github.com/actions/setup-go) with `go-version-file: go.mod`; [golangci-lint-action](https://github.com/golangci/golangci-lint-action) | an existing workflow, with the missing steps added |
+| CI | GitHub Actions `ci.yml`: lint, vet, scenarios | [setup-go](https://github.com/actions/setup-go) with `go-version-file: go.mod`; [golangci-lint-action](https://github.com/golangci/golangci-lint-action) | an existing workflow, with the missing steps added |
 
 An acceptance suite in another repository, or one that runs only against a deployed environment,
 stays as it is: a smoke check of the deployed system, not proof of a scenario. The scenarios and
@@ -56,20 +56,33 @@ stays as it is: a smoke check of the deployed system, not proof of a scenario. T
 
   ```sh
   #!/bin/sh
-  set -e
-  cd "$(dirname "$0")/.."
+  cd "$(dirname "$0")/.." || exit
   root=$(pwd)
   for f in "$@"; do set -- "$@" "$root/$f"; shift; done
   pkgs=$(grep -rl --include='*_test.go' 'func TestFeatures(' . | xargs -n1 dirname | sort -u)
-  exec go test $pkgs -count=1 -v -run '^TestFeatures$' -args "$@"
+  export SCENARIO_RESULTS="$root/test/results"
+  mkdir -p "$SCENARIO_RESULTS" && rm -f "$SCENARIO_RESULTS"/*.json "$SCENARIO_RESULTS/messages.ndjson"
+  status=0
+  go test $pkgs -count=1 -v -run '^TestFeatures$' -args "$@" || status=$?
+  set -- "$SCENARIO_RESULTS"/*.json
+  [ -e "$1" ] || exit $status
+  jq -s --arg root "$root/" 'add | map(.uri |= (ltrimstr($root) | sub("^([.]{1,2}/)+"; "")))' "$@" |
+    node_modules/.bin/json-to-messages > "$SCENARIO_RESULTS/messages.ndjson" || status=1
+  exit $status
   ```
 
   It runs every package that has a `TestFeatures`, so a suite already there stays in the run;
   `-v` shows godog's summary on green too, which `go test` hides otherwise.
 
-  A report written by a `Format` such as `junit:report/junit.xml` needs its directory first,
-  in the suite's package: godog does not create it, and the run fails.
-- **The guards' tools are devDependencies** of a `package.json` that holds only them
+  A report written by a `Format` needs its directory first: godog does not create it, and the run
+  fails.
+- **The results as Cucumber Messages**, which every run keeps: godog cannot write them
+  ([godog#341](https://github.com/cucumber/godog/issues/341)), so each suite writes Cucumber JSON
+  and `bin/scenarios` converts it. In each suite's `Options`, with `SCENARIO_RESULTS` set,
+  `Format` is `"pretty,cucumber:" + dir + "/<domain>.json"`, a name no other suite uses. The
+  script merges the files with [`jq`](https://jqlang.org), which GitHub's runners have, as the
+  converter takes only one, and makes their paths those of the repository.
+- **The guards' tools and `@cucumber/json-to-messages` are devDependencies** of a `package.json` that holds only them
   (`"private": true`, exact versions, `node_modules/` ignored): each guard looks for its tool in
   `node_modules/.bin` and skips quietly without it.
 - **What the pipeline runs**: lint (`golangci-lint run` and `test -z "$(gofmt -l .)"` —
@@ -93,4 +106,5 @@ Each check must first fail on the fault it exists to catch. Seed each in a file
 | BDD runner | `features/seeded-fault.feature`: an `@id:seeded-fault` feature whose one step has no definition | `Strict` fails an undefined step |
 
 `bin/scenarios` is proven three ways: red on that feature, green once it is tagged `@backlog`,
-and given only that feature, it runs only that feature. No scenario at all is green.
+and given only that feature, it runs only that feature. No scenario at all is green, and has no
+scenario in its results.
