@@ -9,14 +9,14 @@ git worktree add -q --detach "$tree" HEAD
 [ -d node_modules ] && ln -s "$repo/node_modules" "$tree/node_modules"
 default=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null) && default=${default#origin/}
 [ -n "$default" ] || default=main
-fake_base=
 if ! git rev-parse -q --verify "refs/remotes/origin/$default" >/dev/null; then
-  git update-ref "refs/remotes/origin/$default" HEAD
-  fake_base=1
-  echo "note: there is no origin/$default yet; the code and phases guards are proven on a stand-in, and skip every push, saying so, until there is one"
+  echo "note: there is no origin/$default yet; the code and phases guards skip every push, saying so, until there is one"
 fi
+# The guards compare with this stand-in for the remote, so that they judge the seeded fault alone, not all the branch adds.
+proof=novibe-proof-$$
+git update-ref "refs/remotes/$proof/main" HEAD
 branch=novibe-proof-$$
-trap 'cd "$repo"; git worktree remove --force "$tree"; git branch -q -D "$branch" 2>/dev/null; [ -n "$fake_base" ] && git update-ref -d "refs/remotes/origin/$default"' EXIT
+trap 'cd "$repo"; git worktree remove --force "$tree"; git branch -q -D "$branch" 2>/dev/null; git update-ref -d "refs/remotes/$proof/main"' EXIT
 cd "$tree"
 failed=0
 
@@ -31,7 +31,7 @@ seed() {
     .githooks/pre-commit.d/security.sh >/dev/null 2>&1
   else
     git commit -qm "$subject" --no-verify
-    .githooks/pre-push.d/"$guard".sh </dev/null >/dev/null 2>&1
+    .githooks/pre-push.d/"$guard".sh "$proof" </dev/null >/dev/null 2>&1
   fi
   if [ $? -ne 0 ]; then
     echo "red $guard"
@@ -70,4 +70,27 @@ else
   echo "GREEN git: gh is not installed, so the guard skips every push"
   failed=1
 fi
+# A branch's own hook must not run when it is checked out, once the hooks are turned on as in settings.json.
+clone=$tree.clone
+git clone -q --no-hardlinks "$repo" "$clone"
+(
+  cd "$clone" || exit
+  git update-ref refs/remotes/origin/main "$start"
+  git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+  git switch -q --detach "$start"
+  git show refs/remotes/origin/HEAD:.githooks/install.sh | sh || exit
+  git switch -q -c seeded-fault
+  printf '#!/bin/sh\ntouch "%s/ran"\n' "$clone" >.githooks/post-checkout
+  chmod +x .githooks/post-checkout
+  git add .githooks && git -c user.name=novibe -c user.email=novibe@localhost commit -qm "feat: seeded fault" --no-verify
+  git switch -q --detach "$start" && git switch -q seeded-fault
+  [ ! -e ran ] && [ -x "$(git config core.hooksPath)/pre-push" ]
+)
+if [ $? -eq 0 ]; then
+  echo "red hooks"
+else
+  echo "GREEN hooks: a branch's own hook ran on checkout, or the hooks did not turn on"
+  failed=1
+fi
+rm -rf "$clone"
 exit $failed

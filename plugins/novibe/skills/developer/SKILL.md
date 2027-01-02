@@ -14,6 +14,11 @@ green yet: one
 rule, three scenarios at most. More than that, or none? Stop and ask the driver to select a small
 slice in the requirements step — don't start.
 
+**Only what the driver agreed to** — a pushed spec or design is not agreed yet. Nothing in this session or on
+the pull request shows their agreement, by [decisions](../../references/decisions.md)? Ask for it first. A
+request in this session to build a slice whose spec and design were already there is that agreement; the
+request that started the spec is not.
+
 **The spec, the model and the ADRs win over the prompt.** Missing, contradictory or silent on
 something you need? **Stop and ask the driver** — don't decide it yourself.
 
@@ -70,6 +75,8 @@ fixture twice, once in each language.
 7. **Push and mark the PR ready** — `gh pr ready`, or `gh pr create` if there is none — its
    description tied to the scenarios it satisfies, and the security decision on a line of its
    own: `Security audit: <the boundary — what it found>` or `Security audit: none — <why>`.
+   A guard overridden for a push is red again on GitHub: say why, on a line of its own,
+   `Guard override: <guard> — <why>`, and only for an override the driver agreed to.
    Reviewed? Post one comment listing every finding — reviewer, severity, `file:line`, and fixed
    in which commit or open and why — and edit that comment, never add another, when the slice
    is reviewed again.

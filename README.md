@@ -46,7 +46,7 @@ Then ask Claude to build something *the NoVibe way*.
 
 | | You | The agent |
 |---|---|---|
-| **1&nbsp;·&nbsp;Specify** | answer, one round at a time | asks until a Gherkin feature file holds what to build |
+| **1&nbsp;·&nbsp;Specify** | answer what no source decides | researches, decides what it can and asks the rest, until a Gherkin feature file holds what to build |
 | **2&nbsp;·&nbsp;Design** | decide | asks until a LikeC4 model holds the design; an ADR only for a cross-cutting decision |
 | **3&nbsp;·&nbsp;Build** | watch the scenarios turn green | writes the tests first — the feature file *is* the test |
 | **4&nbsp;·&nbsp;Ship** | review the spec and the design, not a thousand lines of diff | git hooks and a required check refuse what the conventions forbid |
@@ -72,11 +72,18 @@ the tests proved and the plan; [agentbox](https://github.com/novibe-org/agentbox
 | Invoke | What it does for you |
 |---|---|
 | **`novibe`** | drives a change end to end — spec → design → tests — one step at a time |
-| **`requirements-engineer`** | asks you, round by round, until the feature file holds *what* to build |
+| **`requirements-engineer`** | researches, decides what a source settles and asks you the rest, until the feature file holds *what* to build |
 | **`architect`** | for a slice that brings a new component, framework or technology: asks you the same way until the C4 model holds the design; an ADR only when it matters |
 | **`developer`** | builds it test-first — red → green — until the spec's scenarios pass |
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
+
+For a change that brings something new, the requirements and the architecture step can research before
+they ask: the **`internal-researcher`** agent finds what is already decided, tried and
+built, in your organisation's repositories, tickets and wiki; the **`external-researcher`** agent finds
+the standards and laws that apply and compares how others solved it. What that
+settles is decided and listed in the draft pull request with its source; you are asked only the rest.
+It runs when you say yes; [one setting](docs/conventions/research.md) starts it unasked, or turns it off.
 
 The `developer` step starts the reviewer agents a slice calls for, in parallel, on your Claude
 subscription, and fixes what they find before the PR goes ready.
@@ -173,10 +180,11 @@ the credential-path check:
 | [phases](docs/conventions/phases.md) | a `spec:` commit touching more than the spec, an `arch:` commit more than the model and ADRs, and any other commit touching either |
 
 Claude sessions turn the hooks on themselves, wherever they run, through
-[`.claude/settings.json`](.claude/settings.json). Pushing without Claude? Once per clone:
+[`.claude/settings.json`](.claude/settings.json), from the default branch: a change to a guard takes
+effect once it is merged. Pushing without Claude? Once per clone, and again after such a change:
 
 ```bash
-git config core.hooksPath .githooks
+git show refs/remotes/origin/HEAD:.githooks/install.sh | sh
 ```
 
 **Run `/novibe:scaffold`** — the `scaffold` skill installs them from the plugin's release and proves
@@ -185,13 +193,17 @@ each one. Or adopt them by hand, copying from where each file already lives, at 
 
 | Copy | For |
 |---|---|
-| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough; `issue_tracker` turns work for later into tickets |
+| [`.novibe.yml`](.novibe.yml) | marks the repository as NoVibe, so each session is told which skill a change goes through; a comment is enough; `issue_tracker` turns work for later into tickets, `research` says when to research |
 | [`.githooks/`](.githooks/) | the entry hooks, and the guards in `pre-push.d/` and `pre-commit.d/` |
 | [`.gherkin-lintrc`](.gherkin-lintrc) | the feature-file lint |
 | [`.madrlintrc.json`](.madrlintrc.json) | the ADR lint |
 | [`.claude/settings.json`](.claude/settings.json) | the hook that turns the guards on, and the plugin |
+| [`.github/workflows/guards.yml`](.github/workflows/guards.yml) | the check that the guards held on each PR, also when the hooks were skipped, or that its description says why one was overridden — make it a required check |
 | [`.github/workflows/security-audit.yml`](.github/workflows/security-audit.yml) | the check that a ready PR records its security audit decision — make it a required check |
 | [`.github/workflows/architecture-diff.yml`](.github/workflows/architecture-diff.yml) | a comment on each PR with the views it changed in the architecture model |
+
+Hooks can be skipped, so `guards.yml` runs those that need only the repository
+[again on GitHub](docs/conventions/README.md#on-github).
 
 [`docs/conventions/`](docs/conventions/) says what each rule is for.
 

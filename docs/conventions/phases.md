@@ -15,5 +15,8 @@ A repository that puts the ticket first keeps it: `PROJ-12: spec: …` and `[PRO
 A requirement that turns out wrong while building is fixed, not worked around: it becomes its own
 `spec:` commit, where the driver sees it.
 
+A merge is held to it for what its conflict resolution changed. Git cannot show that for a merge of more than
+two branches at once, so merge them one at a time.
+
 `pre-push` refuses a pushed commit that touches files outside its phase — `FEATURES_DIR`,
 `ARCHITECTURE_DIR` and `ADRS_DIR` if yours live elsewhere, `ALLOW_PHASE=1` to override.

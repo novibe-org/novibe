@@ -11,6 +11,7 @@ trap 'rm -rf "$release" "$previous"' EXIT
 fetch() {
   curl -fsSL "https://codeload.github.com/novibe-org/novibe/tar.gz/refs/tags/v$1" |
     tar -xz -C "$2" --strip-components=1
+  turn_on=$(sed -n 's/^ *"command": //p' "$2/.claude/settings.json")
   cat >"$2/.claude/settings.json" <<JSON
 {
   "extraKnownMarketplaces": {
@@ -27,7 +28,7 @@ fetch() {
         "hooks": [
           {
             "type": "command",
-            "command": "git -C \\"\${CLAUDE_PROJECT_DIR}\\" config core.hooksPath .githooks"
+            "command": $turn_on
           }
         ]
       }
@@ -66,8 +67,12 @@ for file in $(cd "$release" && find .githooks -type f | sort); do
 done
 place .gherkin-lintrc
 place .madrlintrc.json
+place .github/workflows/guards.yml
 place .github/workflows/security-audit.yml
 place .github/workflows/architecture-diff.yml
+if ! grep -qs 'name: *test-results' .github/workflows/ci.yml; then
+  echo "missing .github/workflows/ci.yml: write it, so that each run uploads the scenarios' results as the artifact test-results"
+fi
 place .claude/settings.json
 place .novibe.yml
-git config core.hooksPath .githooks
+echo "the hooks run from the default branch: they turn on in the first session after this is merged"

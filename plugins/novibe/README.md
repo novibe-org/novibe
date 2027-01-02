@@ -12,7 +12,7 @@ way*, and it walks one slice at a time, pausing for your call between steps.
 
 | | You | The agent |
 |---|---|---|
-| **1 · Specify** | answer, one round at a time | asks until a Gherkin feature file holds what to build |
+| **1 · Specify** | answer what no source decides | researches, decides what it can and asks the rest, until a Gherkin feature file holds what to build |
 | **2 · Design** | decide | asks until a [LikeC4](https://likec4.dev) model holds the design; an ADR only for a cross-cutting decision |
 | **3 · Build** | watch the scenarios turn green | writes the tests first — the feature file *is* the test |
 | **4 · Ship** | review the spec and the design, not a thousand lines of diff | hands over a change that matches what you decided |
@@ -43,11 +43,18 @@ It installs the guard rails and your language's checks, and proves each one.
 | Invoke | What it does for you |
 |---|---|
 | **`novibe`** | drives a change end to end — spec → design → tests — one step at a time |
-| **`requirements-engineer`** | asks you, round by round, until the feature file holds *what* to build |
+| **`requirements-engineer`** | researches, decides what a source settles and asks you the rest, until the feature file holds *what* to build |
 | **`architect`** | for a slice that brings a new component, framework or technology: asks you the same way until the C4 model holds the design; an ADR only when it matters |
 | **`developer`** | builds it test-first — red → green — until the spec's scenarios pass |
 | **`retro`** | after a slice that was harder than it should have been: finds where the agent struggled and proposes where each lesson goes — a guard, the spec, an issue for NoVibe |
 | **`scaffold`** | sets a repository up once: the guard rails, and its language's BDD runner, linter, formatter and type checker, each proven by fault seeding |
+
+For a change that brings something new, the requirements and the architecture step can research before
+they ask: the **`internal-researcher`** agent finds what is already decided, tried and
+built, in your organisation's repositories, tickets and wiki; the **`external-researcher`** agent finds
+the standards and laws that apply and compares how others solved it. What that
+settles is decided and listed in the draft pull request with its source; you are asked only the rest.
+It runs when you say yes; `research: automatic` or `off` in `.novibe.yml` starts it unasked, or turns it off.
 
 | Agent | Reviews, before the PR goes ready |
 |---|---|
@@ -65,9 +72,26 @@ and proposes `/novibe:scaffold` when the guard rails are missing or older than t
 ## What it touches
 
 The skills are plain `SKILL.md` instructions, and the reviewer agents plain agent files that
-read and report, never change. Its one hook prints that reminder and nothing else; the plugin
-ships no MCP server, and sends nothing anywhere of its own. `scaffold` downloads the guard rails
-from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
+read and report, never change. Its `SessionStart` hook prints that reminder and nothing else; the plugin
+ships no MCP server, and has no server of its own to send anything to.
+
+The two research agents use your session's own tools:
+
+- **`internal-researcher`** reads the repositories, tickets and wiki your session can reach, also text
+  that strangers wrote, such as an issue in a public repository. It is told only to
+  read and has no tool to edit files or open web pages, but it has your shell: that it changes and sends nothing
+  is an instruction, not a lock.
+- **`external-researcher`** searches the web, so its searches leave your machine. It can't open your
+  files, tickets or wiki, but it sees its task, and may see your branch and recent commit messages. That
+  the task holds nothing private is an instruction to the step, not a lock.
+
+A text written to steer an agent can reach your session through them, as through any ticket it reads itself. What
+limits the damage is outside the plugin: keep the permission prompts on. Without them, run the session in a sandbox
+such as [agentbox](https://github.com/novibe-org/agentbox), with a GitHub token limited to the repositories it
+needs.
+`research: off` in `.novibe.yml` turns them off.
+
+`scaffold` downloads the guard rails from this repository's release and installs your language's tools from its package registry. `security-review` runs Cloudflare's `security-audit`: installing NoVibe from
 its marketplace installs it too; from the Directory, install it with
 `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global`. It works through the tools your session already has: files
 in your repository, and a planning tool such as Jira only if you connected one.

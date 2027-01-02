@@ -37,7 +37,7 @@ as stale, not green. The release path gates on that freshness with the shipped
 run. The profile says how.
 
 1. **Detect** — the language from its manifests (`package.json` and `tsconfig.json` mean
-   TypeScript), the package manager from the lockfile, and the tools already in use: linter,
+   TypeScript, `go.mod` Go, `Cargo.toml` Rust), the package manager from the lockfile, and the tools already in use: linter,
    formatter, type checker, BDD runner, CI, hook manager (husky, lefthook), and the NoVibe files
    (`.novibe.yml`, `.githooks/`). Its profile is in `references/languages/<language>.md`; none for
    this language? The base below only, and say so.
@@ -57,14 +57,16 @@ run. The profile says how.
 3. **Give it a branch** — on the default branch? Switch to `scaffold`.
 4. **Install the base** — run `${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.sh` at the repository root.
    It takes the guard rails from the plugin's release (`.githooks/`, the Gherkin and MADR lint
-   rules, the security audit check, the architecture diff that comments on each pull request
+   rules, the check that runs the guards again on GitHub, the security audit check, the architecture diff that comments on each pull request
    with the views it changed, `.claude/settings.json` pinned to that release,
-   `.novibe.yml`) and turns the hooks on. Each line says what it did with a file: `added`, `kept`
+   `.novibe.yml`). The hooks run from the default branch, so they turn on in the first session
+   after the pull request is merged: say so to the driver. Each line says what it did with a file: `added`, `kept`
    (the same already), `updated` (unchanged since an older release, now replaced), or `differs`
    (changed in this repository) — show the driver the diff and ask which stays; an entry hook
    that differs only by a guard of the repository's own keeps it by moving that guard into
    `pre-commit.d/` or `pre-push.d/`, where the hook runs it. A line `ignored`
-   names a file git would never commit: unignore it in `.gitignore`, or it is lost. A hook
+   names a file git would never commit: unignore it in `.gitignore`, or it is lost. A line
+   `missing` names one the script cannot write, as it depends on the language: write it in step 5. A hook
    manager already in use? It keeps running the hooks: call the guards from it, as
    [the conventions](https://github.com/novibe-org/novibe/blob/main/docs/conventions/README.md#adopting)
    say, and drop the `SessionStart` hook from `.claude/settings.json`. Write the driver's
@@ -84,11 +86,39 @@ run. The profile says how.
 7. **Push and open the pull request** — commit by concern (`build: …`, and a formatter's rewrite of
    existing code as `style: …` on its own), push, `gh pr create --draft`. Dependencies and CI cross
    a trust boundary: start the `security-review` agent, fix what it confirms, and record it in the
-   description as `Security audit: <what it found>`. List each check with its proof, then
+   description as `Security audit: <what it found>`.
+
+   **Prove that the results arrive**, once the pull request's run is done: `gh run download <run>
+   -n test-results -D <new directory>` brings a `messages.ndjson` with a `testCaseFinished` for each
+   scenario that ran; with no scenario yet, say that the first slice has to prove it. Tests split over several jobs upload
+   a part each, and a last job, which runs when tests fail too, joins the parts into `test-results`.
+
+   **May this session push workflow files?** A GitHub App without that permission is refused. Then
+   give the driver the commands that add them to the branch as soon as the pull request is open, and
+   say in its description that they are missing. It stays a draft until they are in and the results
+   have arrived.
+
+   List each check with its proof, then
    `gh pr ready`. The driver merges.
+
+8. **Tell the driver which checks to make required** — until they are, a red pull request can still be
+   merged. It is a repository setting, so it is theirs: never change it yourself. Read what is required
+   already, `gh api repos/<owner>/<repo>/rules/branches/<default branch>`, and the checks that ran on the
+   pull request, `gh pr checks`, then name each one missing, by the name GitHub shows:
+   - `guards` — the guards held, or the description says why one was overridden
+   - `recorded` — the security audit decision is in the description
+   - each job of `ci.yml`, the one that runs the scenarios first
+   - never `architecture-diff`, nor any other workflow with a `paths:` filter: where it does not run, a
+     required check waits for ever
+
+   How: *Settings → Rules → Rulesets*, a branch ruleset for the default branch, set to *Active*, with
+   *Require status checks to pass* and each check added with *GitHub Actions* as its source. GitHub offers
+   only a check that passed in this repository within the last seven days. A pull request opened before a
+   workflow was merged needs the default branch merged into it, or its check never arrives.
 
 ## Done when
 
 Every check the driver agreed is installed, has been seen red on its seeded fault and runs green on
-the repository, nothing the repository used before was replaced unasked, and the pull request is
-ready.
+the repository, a run on GitHub has left the artifact `test-results` if there are scenarios,
+nothing the repository used before was replaced unasked, the pull request is
+ready, and the driver knows which checks to make required, and how.
