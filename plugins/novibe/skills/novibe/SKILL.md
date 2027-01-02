@@ -15,8 +15,8 @@ steps in order, for one small slice:
 2. **Give the slice a branch** — on the default branch? Switch to a branch named for the slice.
 3. **Requirements** — invoke `requirements-engineer`.
 4. **Architecture** — when the slice brings a new component, framework, technology or integration,
-   or changes who talks to whom: invoke `architect`. Otherwise say in one line why the model stays
-   as it is, and go on.
+   a job no part owns yet, or changes who talks to whom: invoke `architect`. Otherwise say in one
+   line why the model stays as it is, and go on.
 5. **Build** — only once the driver agrees to the spec and the design, in the session or on the draft pull
    request, by [decisions](../../references/decisions.md), and the slice is small, every other scenario tagged
    `@backlog` or, where the project names an [issue tracker](../../references/issue-tracker.md), a

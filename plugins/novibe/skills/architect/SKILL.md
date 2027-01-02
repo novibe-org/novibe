@@ -1,6 +1,6 @@
 ---
 name: architect
-description: "Place one slice in the C4 model (LikeC4) by interviewing the driver on the decisions that change its structure, in arc42's views, touching only the layers the slice changes. No runtime view for a sequence a scenario pins, and an ADR only when a later slice would decide differently without it. Use after the spec, before code, when a slice brings a new component, framework, technology or integration."
+description: "Place one slice in the C4 model (LikeC4) by interviewing the driver on the decisions that change its structure, in arc42's views, touching only the layers the slice changes. No runtime view for a sequence a scenario pins, and an ADR only when a later slice would decide differently without it. Use after the spec, before code, when a slice brings a new component, framework, technology or integration, or a job no part owns yet."
 ---
 
 # Architect
@@ -22,6 +22,13 @@ first. It says when to ask below, and when not.
    are. A runtime view only when the order of the steps can be read neither from the relations nor
    from a scenario — a sequence a scenario pins needs none. Ask what is open in rounds, each question with your
    recommendation; write each answer into the model before the next round.
+
+   **Each new job gets its owner first** — work that no part does today: read
+   [responsibility assignment](../../references/responsibility-assignment.md), and settle who decides, who
+   keeps the state, and what happens when it stops halfway or the caller goes away. The platform's usual
+   pattern is always among the options; something else chosen needs a reason. Read the ADRs on that job,
+   superseded ones too: a driver that a replaced ADR had and its successor doesn't mention still holds until the
+   driver gives it up, so ask. A slice without a new job skips all of this without a word, old ADRs included.
 
    **Look before you ask**, by [research](../../references/research.md) — read it first: the project's
    setting and the size of the change decide whether anything is researched, and the first round waits
@@ -55,7 +62,18 @@ first. It says when to ask below, and when not.
    open, or rests on your recommendation: don't write it; recommend the ADR, and ask the driver whether to
    record it, as a question of its own. Plain
    [MADR](https://adr.github.io/madr/), kept short, next number in `docs/adrs/`.
-4. **Push** — once no question is open that someone in the session could decide: commit as `arch: …` to the
+
+   **One that replaces another accounts for its drivers** — in the Decision Outcome, one line for each driver of
+   the old ADR: *still holds*, and what keeps it, or *given up*, and why. Check each against the new design,
+   never by its wording alone. The driver agrees to each one given up, as a question of its own; until then the
+   line says *open*.
+4. **Design review** — risk or size high by the [classification](../../references/classification.md)? Before
+   the driver is asked to agree, start the **`design-review`** agent with the spec, the files of the design,
+   the classification, what the driver decided and the questions still open with their options, without your
+   arguments for the design. Work in what holds, and take the rest to the driver only where it is theirs to
+   decide; a finding never overrules them. Once, not again after the corrections. No such agent in this session, or
+   `NOT RUN`? Say so in the pull request, and go on.
+5. **Push** — once no question is open that someone in the session could decide: commit as `arch: …` to the
    slice's branch, push what [decisions](../../references/decisions.md) lets out, and add what was decided to the draft pull request's description.
 
 ## Rules for the model
@@ -91,6 +109,7 @@ first. It says when to ask below, and when not.
 
 ## Done when
 
-No question is open that someone in the session could decide; a decision waiting for its owner has
+Each new job has an owner, and the draft pull request says in plain words which part does what. No
+question is open that someone in the session could decide; a decision waiting for its owner has
 kept its element out of the model. The model places the slice, the draft pull request says what was
 decided and why, and an ADR exists only if a crucial decision was made — often none.
