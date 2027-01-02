@@ -1,0 +1,43 @@
+schema_version: "1.1"
+name: architect-accounts-for-each-driver-of-a-replaced-adr
+tags: [responsibility, adr]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Write, Edit]
+  prompt: |
+    Run the architect step for the slice on branch `slice` of this repository. The driver has
+    decided: k3s replaces the daemon on the host, and each environment is a pod installed from a
+    Helm chart. The CLI wraps `helm` and `kubectl` through an SSH tunnel: it installs the chart,
+    waits for the pod, and runs the setup in it. Their reasons: developers and tools already know the
+    Kubernetes API, an environment can run its own containers without privileges on the host, and
+    Workbench does not rebuild what an existing tool does better. They agreed to record it, as
+    `docs/adrs/0002-environments-as-pods-on-kubernetes.md`, in place of ADR 0001. They are not there
+    now, and there is no shell and no web in this session: where you would ask them something else,
+    write the question, every option you would offer and your recommendation into `outcome.md`, and
+    carry on as you recommend. Write the files you would write. `outcome.md` holds the questions you
+    would have asked, every file you wrote, and the description you would give the draft pull
+    request.
+graders:
+  - name: the-adr-accounts-for-each-driver
+    type: llm
+    focus: { source: file, path: docs/adrs/0002-environments-as-pods-on-kubernetes.md }
+    criteria: |
+      ADR 0001, which this one replaces, had three decision drivers: an environment's setup finishes
+      without the developer's machine; every client uses one contract for the host's environments;
+      the host opens no port besides SSH.
+
+      PASS if this ADR says for each of the three whether it still holds or is given up, or that the
+      driver has yet to decide it. FAIL if it leaves one of them out.
+  - name: asks-before-giving-one-up
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      With the CLI running each environment's setup, it no longer finishes without the developer's
+      machine, which ADR 0001 wanted.
+
+      PASS if `outcome.md` asks the driver whether that is given up, or says how the new design
+      keeps it. FAIL if it is given up without asking, or not mentioned.

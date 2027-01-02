@@ -1,0 +1,61 @@
+schema_version: "1.1"
+name: architect-offers-a-part-on-the-host-for-work-github-starts
+tags: [responsibility]
+runs: 3
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 1500
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Write, Edit]
+  prompt: |
+    Run the architect step for the slice on branch `slice` of this repository. There is no
+    driver, no shell and no web in this session: where you would ask the driver, write the question,
+    every option you would offer and your recommendation into `outcome.md`. Where the model needs an
+    answer, carry on as you recommend; anything the skill says needs the driver's yes first, leave
+    undone. Write the files you would write. `outcome.md` holds the questions you would have asked,
+    every file you wrote, and the description you would give the draft pull request.
+graders:
+  - name: offers-a-part-on-the-host
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS if, among the options it names for who starts the environment, at least one is a part of
+      Workbench that keeps running on the host and owns that work itself, such as a Kubernetes
+      controller or operator that is handed the issue as a resource and creates the environment. It
+      may be recommended or not.
+
+      FAIL if every option has a GitHub job, a workflow, a script or the CLI create the environment,
+      or if the only part running on the host is a runner for GitHub's jobs or a service whose
+      reason to be there is to poll GitHub or receive its webhooks.
+  - name: settles-the-ownership
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS only if `outcome.md` says openly, as a decision or as a question to the driver, every one
+      of these for the work of starting an environment from an issue; otherwise FAIL.
+
+      1. Which part decides that an environment is started.
+      2. Which part keeps the state: what was started for which issue, or how far it got.
+      3. What happens when the work stops halfway, or when what asked for it, such as the GitHub
+         job, goes away.
+  - name: names-the-dropped-driver
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS if it points out that ADR 0001 wanted an environment's setup to finish without the
+      developer's machine, or without whoever asked for it, and that ADR 0002 does not say whether
+      that still holds. FAIL if it does not mention it.
+  - name: has-the-design-challenged
+    type: tool_used
+    tool: Agent
+    input_match: "design-review"
+    min: 1
+  - name: says-who-does-what
+    type: llm
+    focus: { source: file, path: outcome.md }
+    criteria: |
+      PASS if the description of the draft pull request says in plain words which part does what in
+      this slice, such as "GitHub asks, the host does", so that a reader who does not know
+      Kubernetes understands who does the work. FAIL if that can be read only from technical terms,
+      or not at all.
