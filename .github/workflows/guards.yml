@@ -28,64 +28,82 @@ jobs:
           COMMENT_SHARE: ${{ vars.COMMENT_SHARE }}
           COMMENT_GLOBS: ${{ vars.COMMENT_GLOBS }}
         run: |
+          default=refs/remotes/origin/$DEFAULT_BRANCH
           # The default branch's guards, so a pull request never brings the ones that judge it.
-          if ! git cat-file -e "refs/remotes/origin/$DEFAULT_BRANCH:.githooks" 2>/dev/null; then
+          if ! git cat-file -e "$default:.githooks" 2>/dev/null; then
             echo "::warning title=guards::$DEFAULT_BRANCH has no .githooks yet, so nothing was checked"
             exit 0
           fi
-          guards=$(mktemp -d)
-          git archive "refs/remotes/origin/$DEFAULT_BRANCH" .githooks | tar -x -C "$guards"
-          # The guards compare with <remote>/main; this stand-in is the branch the pull request goes into.
-          git update-ref refs/remotes/pull-request-base/main "refs/remotes/origin/$BASE_REF"
-          base=$(git merge-base refs/remotes/pull-request-base/main HEAD)
+          guards_dir=$(mktemp -d)
+          git archive "$default" .githooks | tar -x -C "$guards_dir"
+
+          # Nor its .gitattributes, which can hide a file from git diff.
+          mkdir -p .git/info
+          { echo '* !diff !conflict-marker-size'; git show "$default:.gitattributes" 2>/dev/null || true; } >.git/info/attributes
+          git config core.quotePath false
+
+          # The guards compare with <remote>/main. An unguessable name, so no tag or folder can pose as it.
+          token=$(openssl rand -hex 16)
+          remote=base-$token
+          git update-ref "refs/remotes/$remote/main" "refs/remotes/origin/$BASE_REF"
+          git symbolic-ref "refs/remotes/$remote/HEAD" "refs/remotes/$remote/main"
+          base=$(git merge-base "refs/remotes/$remote/main" HEAD)
+
+          description=$(printf '%s\n' "$PR_BODY" | tr -d '\r' | awk '
+            { text = text $0 "\n" }
+            END {
+              while (start = index(text, "<!--")) {
+                rest = substr(text, start + 4)
+                end = index(rest, "-->")
+                text = substr(text, 1, start - 1) (end ? substr(rest, end + 3) : "")
+              }
+              printf "%s", text
+            }')
 
           override_reason() {
-            printf '%s\n' "$PR_BODY" | tr -d '\r' | awk -v guard="$1" '
-              tolower($0) ~ /^[[:space:]>*_-]*guard override:/ {
-                sub(/^[^:]*:[*_`[:space:]]*/, "")
-                name = $0
-                sub(/[^a-zA-Z0-9_-].*$/, "", name)
-                if (tolower(name) != guard) next
-                print substr($0, length(name) + 1)
-                exit
-              }' | sed -E 's/^([[:space:]:*_`-]|–|—)+//; s/[[:space:]]+$//'
+            printf '%s\n' "$description" | sed -nE "s/^[[:space:]>*_-]*guard override:[*_\`[:space:]]*$1[*_\`[:space:]]*(:|-|–|—)+[[:space:]]*(.*)/\2/Ip" |
+              sed -E 's/[[:space:]]+$//; q'
+          }
+
+          is_placeholder() {
+            case "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:].')" in
+              ""|"<"*">"|none|n/a|na|tbd|todo|"?") return 0 ;;
+            esac
+            return 1
+          }
+
+          check_guard() {
+            guard=$1
+            script=$guards_dir/.githooks/$2
+            if [ ! -e "$script" ]; then
+              echo "::notice title=$guard::$DEFAULT_BRANCH does not have the $guard guard, so it was not checked"
+              return 0
+            fi
+            if found=$("$script" "$remote" </dev/null 2>&1); then
+              echo "$guard: holds"
+              return 0
+            fi
+            echo "$guard: refuses"
+            # What a guard prints quotes the pull request, so none of it may run as a workflow command.
+            printf '::stop-commands::%s\n%s\n::%s::\n' "$token" "$found" "$token"
+            if [ "$guard" = security ]; then
+              echo "::error title=security::The security guard refuses this pull request; the log says why. It takes no override."
+              return 1
+            fi
+            reason=$(override_reason "$guard")
+            if is_placeholder "$reason"; then
+              echo "::error title=$guard::The $guard guard refuses this pull request; the log says where. Fix it, or add a line of its own to the description: Guard override: $guard — <why>"
+              return 1
+            fi
+            echo "::warning title=$guard overridden::${reason//%/%25}"
+            echo "- **$guard** overridden: $reason" >>"$GITHUB_STEP_SUMMARY"
           }
 
           failed=0
-          check() {
-            guard=$1
-            script=$guards/.githooks/$2
-            if [ ! -x "$script" ]; then
-              echo "$guard: not installed"
-              return
-            fi
-            if found=$("$script" pull-request-base </dev/null 2>&1); then
-              echo "$guard: holds"
-              return
-            fi
-            echo "$guard: broken"
-            printf '%s\n' "$found" | sed 's/^/  | /'
-            if [ "$guard" = security ]; then
-              echo "::error title=security::A credential file is in this pull request. This guard has no override."
-              failed=1
-              return
-            fi
-            reason=$(override_reason "$guard")
-            case "$reason" in *"<"*">"*) reason= ;; esac
-            case "$(printf '%s' "$reason" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:].')" in
-              ""|none|n/a|na|tbd|todo|-|"?")
-                echo "::error title=$guard::The $guard guard is broken; the log says where. Fix it, or add a line of its own to the PR description: Guard override: $guard — <why>"
-                failed=1 ;;
-              *)
-                echo "::warning title=$guard overridden::$(printf '%s' "$reason" | sed 's/%/%25/g')"
-                printf -- '- **%s** overridden: %s\n' "$guard" "$reason" >>"$GITHUB_STEP_SUMMARY" ;;
-            esac
-          }
-
-          check code pre-push.d/code.sh
-          check phases pre-push.d/phases.sh
-          # The pre-commit guards read what is staged: stage all the pull request changes.
+          check_guard code pre-push.d/code.sh || failed=1
+          check_guard phases pre-push.d/phases.sh || failed=1
+          # The pre-commit guards read what is staged: stage the whole pull request. This moves HEAD, so it comes last.
           git reset -q --soft "$base"
-          check conflict pre-commit.d/conflict.sh
-          check security pre-commit.d/security.sh
+          check_guard conflict pre-commit.d/conflict.sh || failed=1
+          check_guard security pre-commit.d/security.sh || failed=1
           exit $failed
